@@ -1,0 +1,186 @@
+﻿@page "/OutlookDuplicateEmail"
+
+<PageTitle>Duplicate Email Finder/Remover for Outlook on Windows - RyanWhite.org</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="mt-4">
+    <MudGrid Justify="Justify.Center" Class="mb-4">
+        <MudItem Xs="12" Style="text-align: center;">
+            <img src="images/OutlookDuplicateEmail/DeleteDuplicateEmail.png" alt="Duplicate Email Finder/Remover Logo" style="max-width: 200px; height: auto;" />
+        </MudItem>
+    </MudGrid>
+
+    <MudText Typo="Typo.h3" GutterBottom="true" Color="Color.Primary" Style="text-align: center;">Duplicate Email Finder/Remover for Outlook on Windows</MudText>
+
+    <MudAlert Severity="Severity.Warning" Class="mb-6">
+        <MudText Typo="Typo.body1"><strong>Caution:</strong> This beta application is experimental and has had only limited testing. Please use it with caution and make sure you have a backup of your data first.</MudText>
+    </MudAlert>
+
+    <MudGrid Spacing="4">
+        <MudItem Xs="12" Md="4">
+            <!-- Table of Contents -->
+            <MudPaper Class="pa-4" Elevation="1" Style="position: sticky; top: 20px;">
+                <MudText Typo="Typo.h6" GutterBottom="true">Contents</MudText>
+                <MudList T="string" Dense="true">
+                    <MudListItem>
+                        <MudLink Href="#prerequisites" Color="Color.Primary">Prerequisites</MudLink>
+                    </MudListItem>
+                    <MudListItem>
+                        <MudLink Href="#summary" Color="Color.Primary">Summary</MudLink>
+                    </MudListItem>
+                    <MudListItem>
+                        <MudLink Href="#how-it-works" Color="Color.Primary">How it works</MudLink>
+                    </MudListItem>
+                    <MudListItem>
+                        <MudLink Href="#code" Color="Color.Primary">Show me the code</MudLink>
+                    </MudListItem>
+                    <MudListItem>
+                        <MudLink Href="#license" Color="Color.Primary">License</MudLink>
+                    </MudListItem>
+                    <MudListItem>
+                        <MudLink Href="#credits" Color="Color.Primary">Credits</MudLink>
+                    </MudListItem>
+                </MudList>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem Xs="12" Md="8">
+            <!-- Prerequisites Section -->
+            <div id="prerequisites">
+                <MudPaper Class="pa-4 mb-6" Elevation="2">
+                    <MudText Typo="Typo.h4" GutterBottom="true" Color="Color.Secondary">Prerequisites</MudText>
+                    <MudList T="string" Dense="true">
+                        <MudListItem>
+                            <MudText Typo="Typo.body1">The full Outlook application is needed. This is not the web version but the full version that gets installed on a computer. It was tested under Office 365 and Office 2019.</MudText>
+                        </MudListItem>
+                        <MudListItem>
+                            <MudText Typo="Typo.body1">Windows 7/10/11</MudText>
+                        </MudListItem>
+                    </MudList>
+                </MudPaper>
+            </div>
+
+            <!-- Summary Section -->
+            <div id="summary">
+                <MudPaper Class="pa-4 mb-6" Elevation="2">
+                    <MudText Typo="Typo.h4" GutterBottom="true" Color="Color.Secondary">Summary</MudText>
+                    <MudText Typo="Typo.body1" Class="mb-4">
+                        The software scans one or more Outlook folders and will perform a task on any duplicate emails it finds. When duplicates are found it can do any of the following:
+                    </MudText>
+                    <MudList T="string" Dense="true">
+                        <MudListItem>Open up the duplicate email</MudListItem>
+                        <MudListItem>Save a copy of the email to a folder in file explorer (preserving the folder structure)</MudListItem>
+                        <MudListItem>Save a copy of the email to another folder</MudListItem>
+                        <MudListItem>Delete the duplicates</MudListItem>
+                        <MudListItem>Just generate a log file</MudListItem>
+                        <MudListItem>and more...</MudListItem>
+                    </MudList>
+                </MudPaper>
+            </div>
+
+            <!-- How it works Section -->
+            <div id="how-it-works">
+                <MudPaper Class="pa-4 mb-6" Elevation="2">
+                    <MudText Typo="Typo.h4" GutterBottom="true" Color="Color.Secondary">How it works</MudText>
+
+                    <MudText Typo="Typo.body1" Class="mb-4">
+                        After launching the program, the user can select some Outlook folders they want to include in the scanning...
+                    </MudText>
+
+                    <div class="text-center mb-4">
+                        <img src="images/OutlookDuplicateEmail/SelectFolders.png" alt="Select Folders Dialog" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);" />
+                    </div>
+
+                    <MudText Typo="Typo.body1" Class="mb-4">
+                        If the user selects more than one folder, then it will stop at the <strong>Folder Order</strong> step. The folder order is important. Folders will be scanned in order of this list. If there is a duplicate message in a folder higher up and in a folder lower down it will take action on the folder that is lower down. If you want the duplicates to be deleted out of a particular folder (when a duplicate might be in several folders), then you should move that folder down in the list.
+                    </MudText>
+
+                    <div class="text-center mb-4">
+                        <img src="images/OutlookDuplicateEmail/ProcessingOrder.png" alt="Processing Order Dialog" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);" />
+                    </div>
+
+                    <MudText Typo="Typo.body1" Class="mb-4">
+                        The next step is the <strong>Action to Take</strong>, and this step also has what fields should be considered a duplicate. The top part is pretty self-explanatory. For practice, I would use <em>Log only</em> or <em>open each in Outlook</em> or <em>save the emails to a folder</em> on your desktop first. When it looks like it is doing what you want, then you can run it again. If you're removing duplicates, instead of the harsh delete, I would create a folder and then select the <em>move to folder</em> function. Or you can just select the <em>deleted items</em> folder. I guess I like to be on the safe side a little bit.
+                    </MudText>
+
+                    <MudText Typo="Typo.body1" Class="mb-4">
+                        For the <strong>Match on what fields section</strong>, use this with caution. If you did something like just check the box "To Address(s)" the action item (like delete) would delete any email that has the same emails in the "To:" field. This would be 99% of your email likely and you don't want that. To make sure the emails don't match more than you like, more items should be checked here, or just leave it at the defaults.
+                    </MudText>
+
+                    <div class="text-center mb-4">
+                        <img src="images/OutlookDuplicateEmail/Options.png" alt="Options Dialog" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);" />
+                    </div>
+
+                    <MudText Typo="Typo.body1" Class="mb-4">
+                        Select <strong>Accept</strong> (not shown) and <strong>Start</strong>. The Accept is just to let you know that the author is not responsible for any damages. The software is beta, and free, and provided As-Is. I would just make sure you have a working backup.
+                    </MudText>
+
+                    <MudText Typo="Typo.body1" Class="mb-4">
+                        The Start will begin the search and action processing. Do not open or close Outlook while this is running or it will cause it to error out and not complete.
+                    </MudText>
+
+                    <div class="text-center mb-4">
+                        <img src="images/OutlookDuplicateEmail/Start.png" alt="Start Dialog" style="max-width: 100%; height: auto; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);" />
+                    </div>
+                </MudPaper>
+            </div>
+
+            <!-- Show me the code Section -->
+            <div id="code">
+                <MudPaper Class="pa-4 mb-6" Elevation="2">
+                    <MudText Typo="Typo.h4" GutterBottom="true" Color="Color.Secondary">Show me the code</MudText>
+                    <MudText Typo="Typo.body1" Class="mb-4">
+                        <MudLink Href="https://github.com/SunsetQuest/DuplicateEMailRemoverForOutlookClassic" Target="_blank" Color="Color.Primary">
+                            SunsetQuest/DuplicateEMailRemoverForOutlookClassic: Remove Duplicate Emails in Outlook Classic
+                        </MudLink>
+                    </MudText>
+                </MudPaper>
+            </div>
+
+            <!-- License Section -->
+            <div id="license">
+                <MudPaper Class="pa-4 mb-6" Elevation="2">
+                    <MudText Typo="Typo.h4" GutterBottom="true" Color="Color.Secondary">License</MudText>
+                    <MudText Typo="Typo.body1" Class="mb-2"><strong>MIT License</strong></MudText>
+                    <MudText Typo="Typo.body2">
+                        Copyright 2022 Ryan Scott White (none of this code may be posted to GitHub)
+                    </MudText>
+                    <br />
+                    <MudText Typo="Typo.body2">
+                        Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction (except on GitHub), including without limitation the rights to use (except on GitHub), copy (except on GitHub), modify (except on GitHub), merge (except on GitHub), publish (except on GitHub), distribute (except on GitHub), sublicense (except on GitHub), and/or sell copies of the Software (except on GitHub), and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+                    </MudText>
+                    <br />
+                    <MudText Typo="Typo.body2">
+                        The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+                    </MudText>
+                    <br />
+                    <MudText Typo="Typo.body2">
+                        THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+                    </MudText>
+                </MudPaper>
+            </div>
+
+            <!-- Credits Section -->
+            <div id="credits">
+                <MudPaper Class="pa-4 mb-6" Elevation="2">
+                    <MudText Typo="Typo.h4" GutterBottom="true" Color="Color.Secondary">Credits</MudText>
+                    <MudText Typo="Typo.body1" Class="mb-4">
+                        I got the general idea on how to do this from Thais Maria. As developers we usually start by searching online on how to accomplish something and this site was the most useful for me.
+                    </MudText>
+                    <MudText Typo="Typo.body2" Class="mb-2">
+                        <MudLink Href="https://github.com/ThaisMap/RemoveOutlookDuplicates" Target="_blank" Color="Color.Primary">
+                            https://github.com/ThaisMap/RemoveOutlookDuplicates
+                        </MudLink>, 3/18/2021
+                    </MudText>
+                    <MudText Typo="Typo.body1" Class="mb-2">
+                        I used a graphic from here:
+                    </MudText>
+                    <MudText Typo="Typo.body2">
+                        <MudLink Href="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Mail_-_The_Noun_Project.svg/256px-Mail_-_The_Noun_Project.svg.png" Target="_blank" Color="Color.Primary">
+                            https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Mail_-_The_Noun_Project.svg/256px-Mail_-_The_Noun_Project.svg.png
+                        </MudLink>, 2022
+                    </MudText>
+                </MudPaper>
+            </div>
+        </MudItem>
+    </MudGrid>
+</MudContainer>

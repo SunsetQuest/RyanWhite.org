@@ -1,0 +1,23 @@
+<svg width="325" height="99" xmlns="http://www.w3.org/2000/svg">
+ <!-- Created with Method Draw - http://github.com/duopixel/Method-Draw/ -->
+ <defs>
+  <filter height="200%" width="200%" y="-50%" x="-50%" id="svg_2_blur">
+   <feGaussianBlur stdDeviation="0" in="SourceGraphic"/>
+  </filter>
+  <filter height="200%" width="200%" y="-50%" x="-50%" id="svg_9_blur">
+   <feGaussianBlur stdDeviation="1.2" in="SourceGraphic"/>
+  </filter>
+ </defs>
+ <g>
+  <title>background</title>
+  <rect fill="none" id="canvas_background" height="101" width="327" y="-1" x="-1"/>
+  <g display="none" overflow="visible" y="0" x="0" height="100%" width="100%" id="canvasGrid">
+   <rect fill="url(#gridpattern)" stroke-width="0" y="0" x="0" height="100%" width="100%"/>
+  </g>
+ </g>
+ <g>
+  <title>Layer 1</title>
+  <text font-weight="normal" font-style="normal" filter="url(#svg_2_blur)" opacity="0.81" transform="rotate(-10 155.74479675292966,41.42192077636719) " xml:space="preserve" text-anchor="start" font-family="'Courier New', Courier, monospace" font-size="57" id="svg_2" y="56.437546" x="1.833336" stroke-width="4" stroke="#482816" fill="#C48157">RyanWhite</text>
+  <text font-style="normal" transform="rotate(-10 182.42175292968747,56.088520050048835) " filter="url(#svg_9_blur)" opacity="0.4" xml:space="preserve" text-anchor="start" font-family="'Courier New', Courier, monospace" font-size="57" id="svg_9" y="86.270836" x="174.214264" stroke-width="4" stroke="#482816" fill="#C48157">.org</text>
+ </g>
+</svg>

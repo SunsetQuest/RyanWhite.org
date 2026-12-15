@@ -1,0 +1,58 @@
+# .github/workflows/deploy.yml
+name: Deploy RyanWhite.org to GitHub Pages
+
+# Runs on pushes targeting the default branch
+on:
+  push:
+    branches: ["main"]
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Publish Blazor WebAssembly
+        run: dotnet publish RyanWhiteOrg.Client/RyanWhiteOrg.Client.csproj -c Release -o dist --nologo
+
+      # Adds .nojekyll, 404.html (SPA fallback) and one HTML copy per page route so deep links return HTTP 200
+      - name: Prepare output for GitHub Pages
+        run: bash build/prepare-pages.sh dist/wwwroot
+
+      # Custom domain. (The domain itself is set under Settings > Pages; this file mirrors it.)
+      - name: Add CNAME file for custom domain
+        run: echo 'ryanwhite.org' > dist/wwwroot/CNAME
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: 'dist/wwwroot'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

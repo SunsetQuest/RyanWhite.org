@@ -1,0 +1,960 @@
+﻿@page "/AssemblerForAmdGcn"
+
+<PageTitle>GCN Assembler for AMD GPUs - RyanWhite.org</PageTitle>
+
+<style>
+    .code-block {
+        background-color: var(--mud-palette-background-gray);
+        border: 1px solid var(--mud-palette-lines-default);
+        border-radius: 4px;
+        padding: 16px;
+        margin: 16px 0;
+        overflow-x: auto;
+        font-family: 'Courier New', monospace;
+        font-size: 14px;
+        line-height: 1.4;
+    }
+    
+    .code-keyword { color: #0000ff; font-weight: bold; }
+    .code-type { color: #2b91af; }
+    .code-method { color: #74531f; }
+    .code-number { color: #09885a; }
+    .code-comment { color: #008000; }
+    .code-string { color: #a31515; }
+    
+    .flowchart-container {
+        text-align: center;
+        margin: 24px 0;
+    }
+    
+    .flowchart-container img {
+        max-width: 100%;
+        height: auto;
+        border: 1px solid var(--mud-palette-lines-default);
+        border-radius: 4px;
+    }
+    
+    .toc-link {
+        text-decoration: none;
+        color: var(--mud-palette-primary);
+        display: block;
+        padding: 4px 0;
+    }
+    
+    .toc-link:hover {
+        text-decoration: underline;
+    }
+    
+    .toc-indent-1 { margin-left: 16px; }
+    .toc-indent-2 { margin-left: 32px; }
+    
+    .article-header {
+        background: linear-gradient(135deg, var(--mud-palette-primary) 0%, var(--mud-palette-secondary) 100%);
+        color: white;
+        padding: 32px 24px;
+        margin: -16px -16px 24px -16px;
+        border-radius: 8px;
+    }
+</style>
+
+<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="mt-4">
+    <div class="article-header">
+         <MudGrid Spacing="4">
+        <MudItem Xs="12" Md="4">
+            <MudImage Src="images/Asm4GCN/Asm4GCN.png" Alt="Logo" Elevation="25" Class="rounded-lg" />
+            </MudItem>
+        <MudItem Xs="12" Md="8">
+
+        <MudText Typo="Typo.h3" Class="mb-2">GCN Assembler for AMD GPUs</MudText>
+        <MudText Typo="Typo.h5" Class="mb-2">An assembler/compiler for AMD's Graphics Core Next assembly language</MudText>
+        <MudText Typo="Typo.body1" Class="mb-1">by Ryan Scott White — Feb 17, 2015 (updated April 2016)</MudText>
+        <MudText Typo="Typo.caption">71,916 views on CodeProject(2015-2023)</MudText>
+        </MudItem>
+        </MudGrid>
+    </div>
+
+    <MudGrid Spacing="4">
+        <MudItem Xs="12" Md="4">
+            <MudPaper Class="pa-4" Elevation="2" Style="position: sticky; top: 24px;">
+                <MudText Typo="Typo.h6" GutterBottom="true" Color="Color.Primary">Contents</MudText>
+                <MudNavLink Href="AssemblerForAmdGcn#introduction" Class="toc-link">Introduction</MudNavLink>
+                <MudNavLink Href="AssemblerForAmdGcn#background" Class="toc-link">Background</MudNavLink>
+                <MudNavLink Href="AssemblerForAmdGcn#asm4gcn-assembler" Class="toc-link">Asm4GCN Assembler Sub-Project</MudNavLink>
+                <div Class="toc-indent-1">
+                    <MudNavLink Href="AssemblerForAmdGcn#labels" Class="toc-link">Labels</MudNavLink>
+                    <MudNavLink Href="AssemblerForAmdGcn#variables" Class="toc-link">Variables</MudNavLink>
+                    <MudNavLink Href="AssemblerForAmdGcn#flexible-constants" Class="toc-link">Flexible Constants</MudNavLink>
+                    <MudNavLink Href="AssemblerForAmdGcn#define-support" Class="toc-link">#define Support</MudNavLink>
+                    <MudNavLink Href="AssemblerForAmdGcn#pools" Class="toc-link">#s_pool / #v_pool</MudNavLink>
+                    <MudNavLink Href="AssemblerForAmdGcn#multiple-statements" Class="toc-link">Multiple Statements per Line</MudNavLink>
+                    <MudNavLink Href="AssemblerForAmdGcn#project-files" Class="toc-link">Project Files</MudNavLink>
+                    <MudNavLink Href="AssemblerForAmdGcn#point-of-interest" Class="toc-link">Point of Interest</MudNavLink>
+                </div>
+                <MudNavLink Href="AssemblerForAmdGcn#openclwithgcn" Class="toc-link">OpenCLwithGCN Sub-Project</MudNavLink>
+                <MudNavLink Href="AssemblerForAmdGcn#gui-interface" Class="toc-link">Asm4GcnGUI Windows Interface</MudNavLink>
+                <MudNavLink Href="AssemblerForAmdGcn#general-topics" Class="toc-link">General Topics on GPU Assembly</MudNavLink>
+                <MudNavLink Href="AssemblerForAmdGcn#limitations" Class="toc-link">Limitations</MudNavLink>
+                <MudNavLink Href="AssemblerForAmdGcn#future-wishlist" Class="toc-link">Future Wish List</MudNavLink>
+                <MudNavLink Href="AssemblerForAmdGcn#videos" Class="toc-link">Videos</MudNavLink>
+                <MudNavLink Href="AssemblerForAmdGcn#system-requirements" Class="toc-link">System Requirements</MudNavLink>
+                <MudNavLink Href="AssemblerForAmdGcn#history" Class="toc-link">History</MudNavLink>
+                <MudNavLink Href="AssemblerForAmdGcn#other-assemblers" Class="toc-link">Other GCN Assemblers</MudNavLink>
+                <MudNavLink Href="AssemblerForAmdGcn#thanks" Class="toc-link">Thanks</MudNavLink>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem Xs="12" Md="8">
+            <div id="introduction">
+                <MudImage Src="images/Asm4GCN/screenshothost.png" Alt="The main interface screen" Elevation="25" Class="rounded-lg" />
+                <MudText Typo="Typo.h4" GutterBottom="true" Color="Color.Primary">Introduction</MudText>
+                <MudPaper Class="pa-4 mb-4" Elevation="1">
+                    <MudText Typo="Typo.body1" Paragraph="true">
+                        This GCN GPU assembly compiler converts human-readable assembly into binary machine code for AMD GCN GPUs. Assembly is a readable abstraction of machine code; most assembly statements map directly to single hardware instructions. Performance-critical software or code that needs special hardware features often uses assembly. A typical example is Bitcoin mining: the workload is compute-bound and benefits from small gains, and assembly can access instructions and options that are otherwise unavailable. Assembly also lets you combine instructions creatively. The trade-offs are maintainability and portability; see Disadvantages section below.
+                    </MudText>
+                    <MudText Typo="Typo.body1" Paragraph="true">
+                        The project includes three Visual Studio projects that wrap one another:
+                    </MudText>
+                    <MudList T="string" Dense="true">
+                        <MudListItem><strong>Asm4GCN Assembler</strong> — converts assembly statement blocks to binary; manages variables, labels, and registers; reports warnings and errors.</MudListItem>
+                        <MudListItem><strong>OpenCLwithGCN</strong> — injects assembled binaries into dummy OpenCL kernels and runs the program.</MudListItem>
+                        <MudListItem><strong>Asm4GCNGUI</strong> — a Windows editor with syntax highlighting and code completion, useful for experimenting and for demonstrating OpenCLwithGCN.</MudListItem>
+                    </MudList>
+                </MudPaper>
+            </div>
+
+            <div id="background">
+                <MudText Typo="Typo.h4" GutterBottom="true" Color="Color.Primary">Background</MudText>
+                <MudPaper Class="pa-4 mb-4" Elevation="1">
+                    <MudText Typo="Typo.body1" Paragraph="true">
+                        On NVIDIA, CUDA supports inline PTX via <code>asm</code>, which provides a PTX-level "almost assembly" experience. In OpenCL for AMD, there is no straightforward way to inline GCN assembly.
+                    </MudText>
+                    <MudText Typo="Typo.body1" Paragraph="true">
+                        The ideal would be an <code>asm</code> function in OpenCL. Some users have partially made this work, but without variable in/out passing it is not useful, and register clobbering is a risk.
+                    </MudText>
+                    <MudText Typo="Typo.body1" Paragraph="true">
+                        I pursued inline assembly by generating a dummy kernel of the right size and capturing used registers. Reliability was poor, so I pivoted: a <code>cl::program</code> can mix OpenCL <code>__kernel</code> and GCN <code>__asm4GCN</code> kernels. Inline assembly infrastructure remains half-built; capturing registers for dynamic dummy kernels is still the blocker.
+                    </MudText>
+                    <MudText Typo="Typo.body1" Paragraph="true">
+                        A related Windows app is <strong>HetPas</strong> by Realhet. It produces ELF images loadable into OpenCL and runs GCN assembly kernels with Pascal-like host code. It works well; I struggled with Pascal, which motivated this project.
+                    </MudText>
+                </MudPaper>
+            </div>
+
+            <div id="asm4gcn-assembler">
+                <MudText Typo="Typo.h4" GutterBottom="true" Color="Color.Primary">Asm4GCN Assembler Sub-Project</MudText>
+                <MudImage Src="images/Asm4GCN/screenshotcommandline.png" Alt="Command Line options" Elevation="25" Class="rounded-lg" />
+                <MudPaper Class="pa-4 mb-4" Elevation="1">
+                    <MudText Typo="Typo.body1" Paragraph="true">
+                        The solution has three projects: Asm4GCN (assembler), OpenCLwithGCN, and Asm4GcnGUI. The Asm4GCN core converts assembly to raw binary.
+                    </MudText>
+                    <MudText Typo="Typo.body1" Paragraph="true">
+                        <strong>Example:</strong> <code>s_mov_b32 v1, s0</code> → <code>7E020200</code>
+                    </MudText>
+                    <MudText Typo="Typo.body1" Paragraph="true">
+                        Beyond opcode encoding, the assembler handles labels, jumps, variables, and register management. The following flow abstracts the core passes (simplified):
+                    </MudText>
+                    <MudImage Src="images/Asm4GCN/140228_gcn_assembler_flowchart1.png" Alt="flowchart" Elevation="25" Class="rounded-lg" />
+                </MudPaper>
+
+                <div class="flowchart-container">
+                    <MudText Typo="Typo.h6" Class="mb-2">Assembly Flow - Pass 1</MudText>
+                    <MudPaper Class="pa-4" Elevation="1">
+                        <MudList T="string" Dense="true">
+                            <MudListItem>1. Input a block of GCN assembly.</MudListItem>
+                            <MudListItem>2. Iterate line by line.</MudListItem>
+                            <MudListItem>3. Strip whitespace and comments.</MudListItem>
+                            <MudListItem>4. Record label headers like <code>myLabel:</code>.</MudListItem>
+                            <MudListItem>5. Process <code>#s_pool</code>, <code>#v_pool</code>, and <code>#define</code>.</MudListItem>
+                            <MudListItem>6. Apply <code>#define</code> replacements.</MudListItem>
+                            <MudListItem>7. Split multiple statements by <code>;</code>.</MudListItem>
+                            <MudListItem>8. For each statement on the line:</MudListItem>
+                            <MudListItem>9. Tokenize: <code>V_Mov v2, v4</code> → <code>{"V_Mov","v2","v4"}</code>.</MudListItem>
+                            <MudListItem>10. Handle variable allocate/free.</MudListItem>
+                            <MudListItem>11. Substitute variable names with assigned registers.</MudListItem>
+                            <MudListItem>12. Parse literals: hex, bin, octal, scientific.</MudListItem>
+                            <MudListItem>13. If a label is referenced, defer final encoding.</MudListItem>
+                            <MudListItem>14. Encode instruction to binary if fully resolved.</MudListItem>
+                            <MudListItem>15. Append to the instruction list.</MudListItem>
+                        </MudList>
+                    </MudPaper>
+                </div>
+
+                <div class="flowchart-container">
+                    <MudText Typo="Typo.h6" Class="mb-2">Assembly Flow - Pass 2 (Resolve unknown instruction sizes)</MudText>
+                    <MudImage Src="images/Asm4GCN/140228_gcn_assembler_flowchart2.png" Alt="flowchart" Elevation="25" Class="rounded-lg" />
+                    <MudPaper Class="pa-4" Elevation="1">
+                        <MudList T="string" Dense="true">
+                            <MudListItem>16. Collect instructions with unresolved size.</MudListItem>
+                            <MudListItem>17. Iterate them.</MudListItem>
+                            <MudListItem>18. If min/max jump distances agree, size is fixed.</MudListItem>
+                            <MudListItem>19. Set byte size accordingly.</MudListItem>
+                            <MudListItem>20. If even the farthest jump fits 4 bytes, fix to 4.</MudListItem>
+                            <MudListItem>21. Mark as 4-byte op.</MudListItem>
+                            <MudListItem>22. Repeat until all sizes are resolved.</MudListItem>
+                            <MudListItem>23. Encode remaining label-based instructions.</MudListItem>
+                            <MudListItem>24. Concatenate 4- and 8-byte ops into one byte array.</MudListItem>
+                            <MudListItem>25. Return the binary and metadata (register usage, etc.).</MudListItem>
+                        </MudList>
+                    </MudPaper>
+                </div>
+            </div>
+
+            <div id="labels">
+                <MudText Typo="Typo.h5" GutterBottom="true" Color="Color.Secondary">Labels</MudText>
+                <MudPaper Class="pa-4 mb-4" Elevation="1">
+                    <MudText Typo="Typo.body1" Paragraph="true">
+                        Branches may encode to 32 or 64 bits depending on jump distance. Distances depend on sizes of intervening instructions, but those sizes depend on whether intervening branches are 32 or 64 bits. To break the cycle, compute lower and upper bounds: assume unresolved ops are 32-bit for a shortest path, and 64-bit for a longest path. Whenever both bounds agree on 32 or 64 bits, lock that size. Iterate over unresolved branches until all sizes stabilize, then substitute concrete label distances.
+                    </MudText>
+                    <MudText Typo="Typo.body1" Paragraph="true">
+                        A simpler but less efficient fallback is always using the 64-bit form when unsure.
+                    </MudText>
+                    <MudText Typo="Typo.subtitle1" Class="mt-3 mb-2">Label features:</MudText>
+                    <MudList T="string" Dense="true">
+                        <MudListItem>Labels can stand anywhere constants can. <code>s_mov s2, MyLabel</code> moves the byte distance to <code>MyLabel</code> into <code>s2</code>. Beware instructions that cannot take two constants (e.g., <code>s_sub s4, MyLabelA, MyLabelB</code>).</MudListItem>
+                        <MudListItem>Duplicate label names are allowed; the nearest matching label is used. This eases copy-paste, but a warning is emitted to catch unintended jumps.</MudListItem>
+                    </MudList>
+                </MudPaper>
+            </div>
+
+            <div id="variables">
+                <MudText Typo="Typo.h5" GutterBottom="true" Color="Color.Secondary">Variables</MudText>
+                <MudPaper Class="pa-4 mb-4" Elevation="1">
+                    <MudText Typo="Typo.body1" Paragraph="true">
+                        Assembly beyond ~20 lines quickly becomes hard to track. Variables solve two problems: naming intent and safe register reuse.
+                    </MudText>
+                    <MudText Typo="Typo.body1" Paragraph="true">Example:</MudText>
+                    <div class="code-block">
+                        <span class="code-keyword">v4i</span> myVar1, myVar2, mySum;<br/>
+                        <span class="code-keyword">v_mov_b32</span> myVar1, <span class="code-number">10</span>;<br/>
+                        <span class="code-keyword">v_mov_b32</span> myVar2, <span class="code-number">20</span>;<br/>
+                        <span class="code-keyword">v_add_i32</span> mySum, myVar1, myVar2<br/>
+                        <span class="code-keyword">free</span> myVar1, myVar2
+                    </div>
+                    <MudText Typo="Typo.body1" Paragraph="true">
+                        The variable system has three parts: declaration, use, and freeing.
+                    </MudText>
+                </MudPaper>
+
+                <MudText Typo="Typo.h6" GutterBottom="true" Color="Color.Tertiary">Declaring a Variable</MudText>
+                <MudPaper Class="pa-4 mb-4" Elevation="1">
+                    <MudText Typo="Typo.body1" Paragraph="true">
+                        Use short 3-character types: first char is space (S=scalar, V=vector), middle is size in bytes, last is intended data kind (F/I/U/B). On declaration the allocator reserves the first free register(s) from the allowed pool.
+                    </MudText>
+                    <MudImage Src="images/Asm4GCN/150816_gcn_assembler_variables.png" Alt="flowchart" Elevation="25" Class="rounded-lg" />
+                    <MudText Typo="Typo.body1" Paragraph="true">Examples:</MudText>
+                    <div class="code-block">
+                        <span class="code-keyword">v4i</span> _my_int_vector;<br/>
+                        <span class="code-keyword">v8u</span> myUnsignedLongVector;<br/>
+                        <span class="code-keyword">s8f</span> myDoubleScalar1, myDoubleScalar2;  <span class="code-comment">// multiple per line</span><br/>
+                        <span class="code-keyword">s4u</span> myAddrForcedToS10 <span class="code-keyword">s10</span>;             <span class="code-comment">// force s10 (e.g., incoming params)</span><br/>
+                        <span class="code-keyword">v8f</span> myDoubleForcedTo2 <span class="code-keyword">v[2:3]</span>;          <span class="code-comment">// force v[2:3] or just v2</span>
+                    </div>
+
+                    <MudSimpleTable>
+                        <thead>
+                            <tr>
+                                <th><strong>First character:</strong></th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>s</code> or <code>v</code></td>
+                                <td>selects the register file.</td>
+                            </tr>
+                        </tbody>
+                    </MudSimpleTable>
+
+                    <MudText Typo="Typo.subtitle2" Class="mt-3 mb-2">Size (middle, updated):</MudText>
+                    <MudText Typo="Typo.body2" Paragraph="true">
+                        Byte size controls how many consecutive registers are reserved and their alignment. Sizes 1/2/4 still occupy one dword register; 8 uses two consecutive registers, aligned by 2; 16 uses four, aligned by 4; 32 uses eight, aligned by 4.
+                    </MudText>
+
+                    <MudSimpleTable>
+                        <thead>
+                            <tr>
+                                <th>Size</th>
+                                <th>Regs used</th>
+                                <th>Alignment</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>1 byte</td><td>1</td><td>any</td></tr>
+                            <tr><td>2 byte</td><td>1</td><td>any</td></tr>
+                            <tr><td>4 byte</td><td>1</td><td>any</td></tr>
+                            <tr><td>8 byte</td><td>2</td><td>begin on reg divisible by 2</td></tr>
+                            <tr><td>16 byte</td><td>4</td><td>begin on reg divisible by 4</td></tr>
+                            <tr><td>32 byte</td><td>8</td><td>begin on reg divisible by 4</td></tr>
+                        </tbody>
+                    </MudSimpleTable>
+
+                    <MudText Typo="Typo.subtitle2" Class="mt-3 mb-2">Data kind (last):</MudText>
+                    <MudText Typo="Typo.body2" Paragraph="true">
+                        <code>F</code> float, <code>I</code> signed int, <code>U</code> unsigned, <code>B</code> bits (catch-all). Currently informational; future checks could warn on mismatched ops.
+                    </MudText>
+                </MudPaper>
+
+                <MudText Typo="Typo.h6" GutterBottom="true" Color="Color.Tertiary">Forcing Register Numbers</MudText>
+                <MudPaper Class="pa-4 mb-4" Elevation="1">
+                    <MudText Typo="Typo.body1" Paragraph="true">Two ways to pin a declaration to specific registers:</MudText>
+                    <MudList T="string" Dense="true">
+                        <MudListItem>1. Fixed register: <code>v4u myLaneID v0</code></MudListItem>
+                        <MudListItem>2. Copy from an earlier variable (optionally with an index): <code>s4u myNewVar myPast16SizedVar[3]</code></MudListItem>
+                    </MudList>
+                    <MudText Typo="Typo.body1" Paragraph="true">
+                        Use fixed registers early in kernels to avoid allocator conflicts. Reusing a past variable's register lets you "rename" without a move, reduces peak registers, and avoids extra instructions.
+                    </MudText>
+                </MudPaper>
+
+                <MudText Typo="Typo.h6" GutterBottom="true" Color="Color.Tertiary">Inline Variable Declarations</MudText>
+                <MudPaper Class="pa-4 mb-4" Elevation="1">
+                    <MudText Typo="Typo.body1" Paragraph="true">You can declare inline at the point of first use:</MudText>
+                    <MudText Typo="Typo.subtitle2" Class="mt-3 mb-2">Without inline:</MudText>
+                    <div class="code-block">
+                        <span class="code-keyword">v4u</span> vLocalSize<br/>
+                        <span class="code-keyword">v_mov_b32</span>     vLocalSize, localSize<br/>
+                        <span class="code-keyword">v_mul_i32_i24</span> vLocalSize, groupId, vLocalSize <br/>
+                        <span class="code-keyword">v4u</span> localSizeIdx<br/>
+                        <span class="code-keyword">v_add_i32</span>     localSizeIdx, vcc, laneId, vLocalSize <br/>
+                        <span class="code-keyword">v4u</span> vGlobalID<br/>
+                        <span class="code-keyword">v_add_i32</span>     vGlobalID, vcc, baseGlobalId, localSizeIdx<br/>
+                        <span class="code-keyword">v4u</span> vGlobalOffset<br/>
+                        <span class="code-keyword">v_lshlrev_b32</span> vGlobalOffset, <span class="code-number">2</span>, vGlobalID
+                    </div>
+                    <MudText Typo="Typo.subtitle2" Class="mt-3 mb-2">With inline:</MudText>
+                    <div class="code-block">
+                        <span class="code-keyword">v_mov_b32</span>     <span class="code-keyword">v4u</span> vLocalSize, localSize<br/>
+                        <span class="code-keyword">v_mul_i32_i24</span>     vLocalSize, groupId, vLocalSize<br/>
+                        <span class="code-keyword">v_add_i32</span>     <span class="code-keyword">v4u</span> localSizeIdx, vcc, laneId, vLocalSize <br/>
+                        <span class="code-keyword">v_add_i32</span>     <span class="code-keyword">v4u</span> vGlobalID, vcc, baseGlobalId, localSizeIdx<br/>
+                        <span class="code-keyword">v_lshlrev_b32</span> <span class="code-keyword">v4u</span> vGlobalOffset, <span class="code-number">2</span>, vGlobalID
+                    </div>
+                    <MudText Typo="Typo.body1" Paragraph="true">
+                        Since variables auto-free at last use, the allocator can recycle within the same instruction. Example: the register backing <code>localSizeIdx</code> can be reused for <code>vGlobalID</code> on the same line if lifetimes allow.
+                    </MudText>
+                </MudPaper>
+
+                <MudText Typo="Typo.h6" GutterBottom="true" Color="Color.Tertiary">Using a Variable</MudText>
+                <MudPaper Class="pa-4 mb-4" Elevation="1">
+                    <MudText Typo="Typo.body1" Paragraph="true">
+                        Use variable names instead of raw registers. The assembler looks up the binding and substitutes the concrete <code>s</code>/<code>v</code> register(s): <br/>
+                        <code>v_add_i32 v3, v4, myInt;</code> → <code>v_add_i32 v3, v4, v7</code>.
+                    </MudText>
+                </MudPaper>
+
+                <MudText Typo="Typo.h6" GutterBottom="true" Color="Color.Tertiary">Variable Indexing</MudText>
+                <MudPaper Class="pa-4 mb-4" Elevation="1">
+                    <MudText Typo="Typo.body1" Paragraph="true">
+                        For multi-register variables, access specific lanes with <code>[index]</code>. Example: adding two 64-bit values:
+                    </MudText>
+                    <div class="code-block">
+                        <span class="code-keyword">v8i</span> myInt1, myInt2<br/>
+                        <span class="code-comment">... // assign values</span><br/>
+                        <span class="code-keyword">v_add_i32</span> myInt1[<span class="code-number">0</span>], vcc, myInt1[<span class="code-number">0</span>], myInt2[<span class="code-number">0</span>]  <span class="code-comment">// low 32</span><br/>
+                        <span class="code-keyword">v_add_i32</span> myInt1[<span class="code-number">1</span>], vcc, myInt1[<span class="code-number">1</span>], myInt2[<span class="code-number">1</span>]  <span class="code-comment">// high 32</span>
+                    </div>
+                </MudPaper>
+
+                <MudText Typo="Typo.h6" GutterBottom="true" Color="Color.Tertiary">Free a Variable</MudText>
+                <MudPaper Class="pa-4 mb-4" Elevation="1">
+                    <MudText Typo="Typo.body1" Paragraph="true">
+                        Prefer automatic freeing for cleaner code and better register pressure.
+                    </MudText>
+                    <MudText Typo="Typo.subtitle2" Class="mt-3 mb-2">Automatic:</MudText>
+                    <MudText Typo="Typo.body2" Paragraph="true">
+                        A variable is freed at its last use. Lifetimes are tracked, and same-instruction recycling is possible.
+                    </MudText>
+                    <MudText Typo="Typo.subtitle2" Class="mt-3 mb-2">Manual:</MudText>
+                    <MudText Typo="Typo.body2" Paragraph="true">
+                        Use <code>free name1, name2</code> to extend or end lifetimes explicitly.
+                    </MudText>
+                    <div class="code-block">
+                        <span class="code-keyword">v4u</span> myVar1, myVar2<br/>
+                        ...<br/>
+                        <span class="code-keyword">v_add_u32</span> myVar1, myVar1, myVar2   <span class="code-comment">// myVar2 last used → auto-freed here</span><br/>
+                        ...<br/>
+                        <span class="code-keyword">free</span> myVar1                        <span class="code-comment">// explicitly free later</span>
+                    </div>
+                    <MudText Typo="Typo.body2" Paragraph="true">Manual freeing helps when:</MudText>
+                    <MudList T="string" Dense="true">
+                        <MudListItem>Using GPR indexing (<code>v_movrels</code> / <code>v_movreld</code>), which does not reference the register directly and would otherwise look unused.</MudListItem>
+                        <MudListItem>You jump back to earlier code that expects a variable still live. Manually delaying <code>free</code> preserves the binding.</MudListItem>
+                    </MudList>
+                </MudPaper>
+            </div>
+
+            <div id="flexible-constants">
+                <MudText Typo="Typo.h5" GutterBottom="true" Color="Color.Secondary">Flexible Constants</MudText>
+                <MudPaper Class="pa-4 mb-4" Elevation="1">
+                    <MudText Typo="Typo.body1" Paragraph="true">
+                        Instructions that support inline literals accept many forms: decimal, hex, octal, binary, scientific, and labels (distance in bytes).
+                    </MudText>
+                    <MudText Typo="Typo.body1" Paragraph="true">Examples:</MudText>
+                    <div class="code-block">
+                        <span class="code-keyword">s_add_i32</span>    s3, s4, <span class="code-number">12</span><br/>
+                        <span class="code-keyword">s_add_i32</span>    s3, s4, <span class="code-number">-12</span><br/>
+                        <span class="code-keyword">s_min_u32</span>    s5, s6, <span class="code-number">0xabcd</span><br/>
+                        <span class="code-keyword">s_min_u32</span>    s5, s6, <span class="code-number">10e2</span><br/>
+                        <span class="code-keyword">s_min_u32</span>    s5, s6, <span class="code-number">-10e2</span><br/>
+                        <span class="code-keyword">s_mov_b32</span>    s4, <span class="code-number">2.</span><br/>
+                        <span class="code-keyword">s_mov_b32</span>    s4, <span class="code-number">-20.0</span><br/>
+                        <span class="code-keyword">s_mov_b32</span>    s4, <span class="code-number">.5</span><br/>
+                        <span class="code-keyword">s_mov_b32</span>    s4, <span class="code-number">-.5</span><br/>
+                        <span class="code-keyword">s_mov_b32</span>    s4, <span class="code-number">343.432</span><br/>
+                        <span class="code-keyword">s_mov_b32</span>    s4, <span class="code-number">3.4e4</span><br/>
+                        <span class="code-keyword">s_mov_b32</span>    s4, <span class="code-number">-34.4e-4</span><br/>
+                        <span class="code-keyword">s_mov_b32</span>    s4, <span class="code-number">0o7654</span><br/>
+                        <span class="code-keyword">s_mov_b32</span>    s4, <span class="code-number">0b0011111111</span>
+                    </div>
+                </MudPaper>
+            </div>
+
+            <div id="define-support">
+                <MudText Typo="Typo.h5" GutterBottom="true" Color="Color.Secondary">#define Support</MudText>
+                <MudPaper Class="pa-4 mb-4" Elevation="1">
+                    <MudText Typo="Typo.body1" Paragraph="true">
+                        C-style <code>#define</code> is supported via textual substitution. Use distinctive names (often braced with underscores) to avoid accidental matches. Macro parameters are supported.
+                    </MudText>
+                    <div class="code-block">
+                        <span class="code-keyword">#define</span> _hw3_ <span class="code-string">Hello World!</span><br/>
+                        <span class="code-keyword">#define</span> _hw1_(opt0) <span class="code-string">Hello opt0 World!</span><br/>
+                        <span class="code-keyword">#define</span> _hw2_(opt0,opt1) <span class="code-string">Hello opt0 World from opt1!</span>
+                    </div>
+                </MudPaper>
+            </div>
+
+            <div id="pools">
+                <MudText Typo="Typo.h5" GutterBottom="true" Color="Color.Secondary">#s_pool and #v_pool</MudText>
+                <MudPaper Class="pa-4 mb-4" Elevation="1">
+                    <MudText Typo="Typo.body1" Paragraph="true">
+                        Constrain the allocator to specific registers with <code>#S_POOL</code> and <code>#V_POOL</code>. Place near the top for clarity.
+                    </MudText>
+                    <div class="code-block">
+                        <span class="code-keyword">#S_POOL</span> s22, s23, s24, s27, s29, s30, s31, s33, s34, s35, s36, s37<br/>
+                        <span class="code-keyword">#V_POOL</span> v11, v12, v13, v14, v15, v17, v19, v20, v21, v23, v24, v25
+                    </div>
+                </MudPaper>
+            </div>
+
+            <div id="multiple-statements">
+                <MudText Typo="Typo.h5" GutterBottom="true" Color="Color.Secondary">Multiple Statements per Line and Semicolons</MudText>
+                <MudPaper Class="pa-4 mb-4" Elevation="1">
+                    <MudText Typo="Typo.body1" Paragraph="true">
+                        Most instructions and commands support multiple statements per line, separated by <code>;</code>. <code>#v_pool</code>, <code>#s_pool</code>, and <code>#define</code> must be on their own lines.
+                    </MudText>
+                    <div class="code-block">
+                        <span class="code-keyword">s8u</span> myScalar; <span class="code-keyword">v8u</span> myVector; <span class="code-keyword">v_add_i32</span> myVector, myVector, myScalar   <span class="code-comment">// ok</span><br/>
+                        <span class="code-keyword">v_add_i32</span> v0, v1, v2                                                 <span class="code-comment">// ok</span><br/>
+                        <span class="code-keyword">v_add_i32</span> v0, v1, v2;                                                <span class="code-comment">// ok</span><br/>
+                        <span class="code-keyword">v_add_i32</span> v0, v1, v2; <span class="code-keyword">#define</span> _myDef_ <span class="code-number">12345678</span>                       <span class="code-comment">// not ok</span>
+                    </div>
+                </MudPaper>
+            </div>
+
+            <div id="project-files">
+                <MudText Typo="Typo.h5" GutterBottom="true" Color="Color.Secondary">Asm4GCN Project Files</MudText>
+                <MudPaper Class="pa-4 mb-4" Elevation="1">
+                    <MudText Typo="Typo.body1" Paragraph="true">Approximate line counts in parentheses:</MudText>
+                    <MudList T="string" Dense="true">
+                        <MudListItem><strong>GcnISA.cs</strong> (1756) — ISA data: instruction tables, register aliases, enums.</MudListItem>
+                        <MudListItem><strong>Encoder.cs</strong> (1404) — Static <code>GcnParcer</code> class; one method per encoding format; converts a statement to opcode bits.</MudListItem>
+                        <MudListItem><strong>GcnBlock.cs</strong> (679) — <code>GcnBlock</code> class; converts a block to <code>byte[]</code>.</MudListItem>
+                        <MudListItem><strong>DataStructs.cs</strong> (50) — <code>GcnStmt</code>, <code>Define</code>, <code>AsmVar</code>, etc.</MudListItem>
+                        <MudListItem><strong>Labels.cs</strong> (109) — Label tracking and jump distances.</MudListItem>
+                        <MudListItem><strong>ParseOperand.cs</strong> (346) — Parses operands and validates datatypes; hex/octal/bin to constants.</MudListItem>
+                        <MudListItem><strong>Program.cs</strong> (208) — Command-line entry; library use preferred.</MudListItem>
+                        <MudListItem><strong>RegPool.cs</strong> (356) — Register allocator and pools.</MudListItem>
+                        <MudListItem><strong>RegUsage.cs</strong> (111) — Usage counters and maximums; helps estimate inline needs.</MudListItem>
+                        <MudListItem><strong>Log.cs</strong> (122) — Logging to <code>StringBuilder</code> or console.</MudListItem>
+                        <MudListItem><strong>Tools.cs</strong> (76) — Small helpers like <code>IsBetween()</code>.</MudListItem>
+                        <MudListItem><strong>TestInput.txt</strong> (166) — Examples and tests.</MudListItem>
+                        <MudListItem><strong>Variables.cs</strong> (409) — Variable handling; owns <code>RegPool</code> and <code>RegUsage</code>.</MudListItem>
+                    </MudList>
+                </MudPaper>
+            </div>
+
+            <div id="point-of-interest">
+                <MudText Typo="Typo.h5" GutterBottom="true" Color="Color.Secondary">Point of Interest</MudText>
+                
+                <MudText Typo="Typo.h6" GutterBottom="true" Color="Color.Tertiary">Inline Assembly</MudText>
+                <MudPaper Class="pa-4 mb-4" Elevation="1">
+                    <MudText Typo="Typo.body1" Paragraph="true">A possible approach:</MudText>
+                    <MudList T="string" Dense="true">
+                        <MudListItem>1. Locate and extract inline Asm4GCN blocks.</MudListItem>
+                        <MudListItem>2. Assemble them in "usage only" mode to get byte size and s/v register counts at max-usage points.</MudListItem>
+                        <MudListItem>3. Replace inline text in the OpenCL kernel with generated dummy OpenCL that matches byte size, register usage, and params, fenced with barriers to prevent reordering.</MudListItem>
+                        <MudListItem>4. Compile the dummy kernel; record which registers the driver used.</MudListItem>
+                        <MudListItem>5. Re-assemble the inline block, now constraining allocation via <code>#S_POOL</code> and <code>#V_POOL</code> to those registers.</MudListItem>
+                        <MudListItem>6. Find and patch the dummy binary in the program binary with the final assembly.</MudListItem>
+                    </MudList>
+                    <MudText Typo="Typo.body1" Paragraph="true">
+                        Status: (3) partially works (<code>FillerKernelAttempts.cl: DummyFillerCode()</code>), but sizing and counts are imperfect. (6) not finished; the dynamic dummy's starting bytes were hard to locate reliably.
+                    </MudText>
+                </MudPaper>
+
+                <MudText Typo="Typo.h6" GutterBottom="true" Color="Color.Tertiary">Smart Register Packing/Reservations</MudText>
+                <MudPaper Class="pa-4 mb-4" Elevation="1">
+                    <MudText Typo="Typo.body1" Paragraph="true">
+                        Naive "first free" allocation wastes space. Think of lifetimes as rectangles: width is register width (1,2,4,8,… regs), height is lifetime in instructions. The goal is to place rectangles to minimize total width (peak registers), respecting alignment (2-wide on even starts; 4-wide on multiples of 4).
+                    </MudText>
+                    <div class="code-block">
+                        R0  R1  R2  R3  R4  R5  R6  R7  R8  R9<br/><br/>
+                        Inst 1  A   A<br/>
+                        Inst 2  A   A   B       C   C   C   C<br/>
+                        Inst 3  A   A   B       C   C   C   C   D   D<br/>
+                        Inst 4              B       C   C   C   C   D   D<br/>
+                        Inst 5              B                               D   D<br/>
+                        Inst 6  E       B           F   F<br/>
+                        Inst 7  E                       F   F<br/>
+                        Inst 8  E       G   G       F   F
+                    </div>
+                    <MudText Typo="Typo.body1" Paragraph="true">
+                        Differences from classic rectangle/bin packing: lifetimes are mostly fixed vertically; widths are powers of two; and alignment constraints apply. A simple greedy heuristic works well in practice: place each block into the smallest gap it fits (perfect fits preferred), scored by wasted space. Asm4GCN uses this style of heuristic rather than pure "first fit."
+                    </MudText>
+                </MudPaper>
+            </div>
+
+            <div id="openclwithgcn">
+                <MudText Typo="Typo.h4" GutterBottom="true" Color="Color.Primary">OpenCLwithGCN Sub-Project</MudText>
+                <MudPaper Class="pa-4 mb-4" Elevation="1">
+                    <MudText Typo="Typo.body1" Paragraph="true">
+                        OpenCLwithGCN makes Asm4GCN usable from C#. It replaces Asm4GCN kernels with dummy OpenCL kernels, assembles, then patches the dummy binary with the Asm4GCN binary. OpenCL <code>__kernel</code> and Asm4GCN <code>__asm4GCN</code> kernels can coexist in one <code>cl::program</code>.
+                    </MudText>
+                    <MudImage Src="images/Asm4GCN/140228_openclwithgcnflow.png" Alt="flowchart" Elevation="25" Class="rounded-lg" />
+                </MudPaper>
+
+                <MudText Typo="Typo.h5" GutterBottom="true" Color="Color.Secondary">Features of OpenCLwithGCN</MudText>
+                
+                <MudText Typo="Typo.h6" GutterBottom="true" Color="Color.Tertiary">Built-in Text Template Engine</MudText>
+                <MudPaper Class="pa-4 mb-4" Elevation="1">
+                    <MudText Typo="Typo.body1" Paragraph="true">
+                        Assembly benefits from programmable text (e.g., unrolling). A simple C#-based template engine runs before assembly. Use <code>[[ ... ]]</code> blocks; print values with <code>[[=expr]]</code>. More details: <MudLink Href="http://www.codeproject.com/Articles/867045/Csharp-Based-Template-Transformation-Engine" Target="_blank">CodeProject Template Engine Article</MudLink>
+                    </MudText>
+                    <MudText Typo="Typo.subtitle2" Class="mt-3 mb-2">Example</MudText>
+                    <div class="code-block">
+                        [[<span class="code-keyword">for</span>(<span class="code-type">int</span> i=<span class="code-number">3</span>; i&lt;<span class="code-number">7</span>; i++) {]]<br/>
+                        &nbsp;&nbsp;<span class="code-keyword">v_mov_b32</span> v[[=i]], v[[=i+<span class="code-number">4</span>]]<br/>
+                        [[}]]
+                    </div>
+                    <MudText Typo="Typo.body1" Paragraph="true">Expands to:</MudText>
+                    <div class="code-block">
+                        <span class="code-keyword">v_mov_b32</span> v3, v7<br/>
+                        <span class="code-keyword">v_mov_b32</span> v4, v8<br/>
+                        <span class="code-keyword">v_mov_b32</span> v5, v9
+                    </div>
+                </MudPaper>
+
+                <MudText Typo="Typo.h6" GutterBottom="true" Color="Color.Tertiary">Mixed OpenCL and Asm4GCN kernels in one cl::program</MudText>
+                <MudPaper Class="pa-4 mb-4" Elevation="1">
+                    <MudText Typo="Typo.body1" Paragraph="true">
+                        Use both <code>__kernel</code> and <code>__asm4GCN</code> in the same program. Streams let you compose them. Note: early versions supported only a single <code>__asm4GCN</code>; see Limitations section.
+                    </MudText>
+                </MudPaper>
+
+                <MudText Typo="Typo.h5" GutterBottom="true" Color="Color.Secondary">Using OpenCLwithGCN</MudText>
+                <MudPaper Class="pa-4 mb-4" Elevation="1">
+                    <MudText Typo="Typo.body1" Paragraph="true">From <code>Example1.cs</code>:</MudText>
+                    <MudText Typo="Typo.subtitle2" Class="mt-3 mb-2">Compose the source:</MudText>
+                    <div class="code-block">
+                        <span class="code-type">string</span> source = <span class="code-string">
+                            &#64;"<br />
+                        __asm4GCN myAsmFunc ( float*, float* )<br/>
+                        {<br/>
+                        &nbsp;&nbsp;#define _32Float_    0 offen format:[BUF_DATA_FORMAT_32,BUF_NUM_FORMAT_FLOAT]<br/>
+                        &nbsp;&nbsp;s_buffer_load_dword  s0, s[4:7], 0x04<br/>
+                        &nbsp;&nbsp;s_buffer_load_dword  s1, s[4:7], 0x18<br/>
+                        &nbsp;&nbsp;s_waitcnt            lgkmcnt(0)<br/>
+                        &nbsp;&nbsp;s_min_u32            s0, s0, 0x0000ffff<br/>
+                        &nbsp;&nbsp;s_buffer_load_dword  s4, s[8:11], 0x00<br/>
+                        &nbsp;&nbsp;v_mov_b32            v1, s0<br/>
+                        &nbsp;&nbsp;v_mul_i32_i24        v1, s12, v1<br/>
+                        &nbsp;&nbsp;v_add_i32            v0, vcc, v0, v1<br/>
+                        &nbsp;&nbsp;v_add_i32            v0, vcc, s1, v0<br/>
+                        &nbsp;&nbsp;v_lshlrev_b32        v0, 2, v0<br/>
+                        &nbsp;&nbsp;s_load_dwordx4       s[12:15], s[2:3], 0x60<br/>
+                        &nbsp;&nbsp;s_waitcnt            lgkmcnt(0)<br/>
+                        &nbsp;&nbsp;v_add_i32            v1, vcc, s4, v0<br/>
+                        &nbsp;&nbsp;tbuffer_load_format_x v1, v1, s[12:15], _32Float_<br/>
+                        &nbsp;&nbsp;s_buffer_load_dword  s0, s[8:11], 0x04<br/>
+                        &nbsp;&nbsp;s_load_dwordx4       s[4:7], s[2:3], 0x68<br/>
+                        &nbsp;&nbsp;s_waitcnt            lgkmcnt(0)<br/>
+                        &nbsp;&nbsp;v_add_i32            v0, vcc, s0, v0<br/>
+                        &nbsp;&nbsp;s_waitcnt            vmcnt(0)<br/>
+                        &nbsp;&nbsp;v_add_f32            v1, v1, v1<br/>
+                        &nbsp;&nbsp;tbuffer_store_format_x v1, v0, s[4:7], _32Float_<br/>
+                        &nbsp;&nbsp;s_endpgm<br/>
+                        };<br/><br/>
+                        __kernel void myOpenClFunc ( __global float* cl_input, __global float* cl_output )<br/>
+                        {<br/>
+                        &nbsp;&nbsp;size_t i = get_global_id(0);<br/>
+                        &nbsp;&nbsp;cl_output[i] = cl_input[i] + cl_input[i];<br/>
+                        }; "</span>;
+                    </div>
+                    
+                    <MudText Typo="Typo.subtitle2" Class="mt-3 mb-2">Compile and keep the default environment:</MudText>
+                    <div class="code-block">
+                        <span class="code-type">OpenClWithGCN</span> gprog = <span class="code-keyword">new</span> <span class="code-type">OpenClWithGCN</span>();<br/>
+                        <span class="code-type">OpenClEnvironment</span> env = gprog.env;<br/>
+                        <span class="code-type">bool</span> success = gprog.<span class="code-method">GcnCompile</span>(source, <span class="code-keyword">out</span> log);
+                    </div>
+
+                    <MudText Typo="Typo.subtitle2" Class="mt-3 mb-2">Create the kernel:</MudText>
+                    <div class="code-block">
+                        <span class="code-type">Kernel</span> kernel = env.program.<span class="code-method">CreateKernel</span>(<span class="code-string">"myAsmFunc"</span>);
+                    </div>
+
+                    <MudText Typo="Typo.subtitle2" Class="mt-3 mb-2">Allocate buffers and fill data:</MudText>
+                    <div class="code-block">
+                        <span class="code-type">Mem</span> cl_input = env.context.<span class="code-method">CreateBuffer</span>(<span class="code-type">MemoryFlags</span>.ReadOnly, dataSz);<br/>
+                        <span class="code-type">Mem</span> cl_output = env.context.<span class="code-method">CreateBuffer</span>(<span class="code-type">MemoryFlags</span>.WriteOnly, dataSz);<br/><br/>
+                        <span class="code-comment">// random data</span><br/>
+                        <span class="code-keyword">var</span> random = <span class="code-keyword">new</span> <span class="code-type">Random</span>();<br/>
+                        <span class="code-keyword">const</span> <span class="code-type">int</span> count = <span class="code-number">1024</span> * <span class="code-number">1024</span>;<br/>
+                        <span class="code-keyword">const</span> <span class="code-type">int</span> dataSz = count * <span class="code-keyword">sizeof</span>(<span class="code-type">float</span>);<br/>
+                        <span class="code-type">float</span>[] data = (<span class="code-keyword">from</span> i <span class="code-keyword">in</span> <span class="code-type">Enumerable</span>.<span class="code-method">Range</span>(<span class="code-number">0</span>, count)<br/>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-keyword">select</span> (<span class="code-type">float</span>)random.<span class="code-method">NextDouble</span>()).<span class="code-method">ToArray</span>();<br/><br/>
+                        env.cmdQueue.<span class="code-method">EnqueueWriteBuffer</span>(cl_input, <span class="code-keyword">true</span>, <span class="code-number">0</span>, dataSz, data);
+                    </div>
+
+                    <MudText Typo="Typo.subtitle2" Class="mt-3 mb-2">Set args and enqueue:</MudText>
+                    <div class="code-block">
+                        kernel.Arguments[<span class="code-number">0</span>].<span class="code-method">SetValue</span>(cl_input);<br/>
+                        kernel.Arguments[<span class="code-number">1</span>].<span class="code-method">SetValue</span>(cl_output);<br/><br/>
+                        env.cmdQueue.<span class="code-method">EnqeueNDRangeKernel</span>(kernel, count, <span class="code-number">256</span>);<br/>
+                        env.cmdQueue.<span class="code-method">Finish</span>();<br/><br/>
+                        <span class="code-type">float</span>[] results = <span class="code-keyword">new</span> <span class="code-type">float</span>[count];<br/>
+                        env.cmdQueue.<span class="code-method">EnqueueReadBufferAndWait</span>(cl_output, results, dataSz);
+                    </div>
+                </MudPaper>
+
+                <MudText Typo="Typo.h5" GutterBottom="true" Color="Color.Secondary">OpenCLwithGCN Project Files</MudText>
+                <MudPaper Class="pa-4 mb-4" Elevation="1">
+                    <MudList T="string" Dense="true">
+                        <MudListItem><strong>OpenClEnvironment.cs</strong> (97) — OpenCL environment classes.</MudListItem>
+                        <MudListItem><strong>OpenClWithGCN.cs</strong> (615) — Core logic.</MudListItem>
+                        <MudListItem><strong>TextTemplate.cs</strong> (105) — Single static <code>Expand()</code> for template transformation.</MudListItem>
+                    </MudList>
+                </MudPaper>
+            </div>
+
+            <div id="gui-interface">
+                <MudText Typo="Typo.h4" GutterBottom="true" Color="Color.Primary">Asm4GcnGUI Windows Interface Sub-Project</MudText>
+                <MudImage Src="images/Asm4GCN/150816_gcn_assembler_gui.png" Alt="GCN Assembler GUI" Elevation="25" Class="rounded-lg" />
+                <MudPaper Class="pa-4 mb-4" Elevation="1">
+                    <MudText Typo="Typo.body1" Paragraph="true">
+                        A small GUI with syntax highlighting, code completion, and an output panel. Useful for quick kernel tests and teaching. The three panes are: C# host code, GCN assembly code, and compiler output.
+                    </MudText>
+                    <MudText Typo="Typo.body1" Paragraph="true">
+                        The GUI keeps GCN assembly in a separate tab for highlighting. Internally, that text is emitted into a <code>.cs</code> file as:
+                    </MudText>
+                    <div class="code-block">
+                        <span class="code-keyword">namespace</span> <span class="code-type">GCN_NS</span> {<br/>
+                        &nbsp;&nbsp;<span class="code-keyword">static</span> <span class="code-keyword">class</span> <span class="code-type">Code</span> {<br/>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="code-keyword">public</span> <span class="code-keyword">const</span> <span class="code-type">string</span> DevCode = <span class="code-string">"..."</span>;<br/>
+                        &nbsp;&nbsp;}<br/>
+                        }
+                    </div>
+                    <MudText Typo="Typo.body1" Paragraph="true">
+                        The output panel shows assembler messages first, then any C# compile errors. Program output goes to a console window.
+                    </MudText>
+                </MudPaper>
+
+                <MudText Typo="Typo.h5" GutterBottom="true" Color="Color.Secondary">Features of the GUI Interface</MudText>
+                <MudPaper Class="pa-4 mb-4" Elevation="1">
+                    <MudList T="string" Dense="true">
+                        <MudListItem><strong>Directly runnable in Visual Studio</strong> — Saves files in a VS-friendly layout. Add references and build.</MudListItem>
+                        <MudListItem><strong>Syntax highlighting</strong> — Using Pavel Torgashov's FastColoredTextBox; helps readability and catches typos.</MudListItem>
+                        <MudListItem><strong>Code completion</strong> — Assembly autocompletion for faster authoring.</MudListItem>
+                        <MudListItem><strong>Separate host and device panes</strong> — Clean separation for language-specific highlighting and organization.</MudListItem>
+                    </MudList>
+                </MudPaper>
+            </div>
+
+            <div id="general-topics">
+                <MudText Typo="Typo.h4" GutterBottom="true" Color="Color.Primary">General Topics on GPU Assembly</MudText>
+                <MudText Typo="Typo.body1" Paragraph="true">This section covers GPU assembly broadly.</MudText>
+
+                <MudText Typo="Typo.h5" GutterBottom="true" Color="Color.Secondary">The Good & the Bad of Programming in GPU Assembly</MudText>
+                
+                <MudText Typo="Typo.h6" GutterBottom="true" Color="Color.Tertiary">Advantages</MudText>
+                <MudPaper Class="pa-4 mb-4" Elevation="1">
+                    <MudList T="string" Dense="true">
+                        <MudListItem>Potentially faster and smaller kernels in expert hands; 2–4× speedups are plausible for hot spots.</MudListItem>
+                        <MudListItem>Access to instructions/options and special registers unavailable at higher levels.</MudListItem>
+                        <MudListItem>Understanding ISA details improves OpenCL/CUDA coding.</MudListItem>
+                        <MudListItem>Humans can sometimes pack data/control more cleverly than a compiler.</MudListItem>
+                    </MudList>
+                </MudPaper>
+
+                <MudText Typo="Typo.h6" GutterBottom="true" Color="Color.Tertiary">Disadvantages</MudText>
+                <MudPaper Class="pa-4 mb-4" Elevation="1">
+                    <MudList T="string" Dense="true">
+                        <MudListItem>Slower to write than OpenCL/CUDA.</MudListItem>
+                        <MudListItem>Harder to maintain and read at scale.</MudListItem>
+                        <MudListItem>Tied to GPU generations; driver updates can break binaries depending on how they're loaded.</MudListItem>
+                        <MudListItem>OpenCL kernels are portable; assembly is GCN-specific.</MudListItem>
+                        <MudListItem>More bug-prone; compilers avoid common pitfalls.</MudListItem>
+                        <MudListItem>Beating a modern compiler on complex kernels is not guaranteed.</MudListItem>
+                    </MudList>
+                    <MudText Typo="Typo.body1" Class="mt-2">
+                        Rule of thumb: keep assembly small and surgical. 1–50 lines for critical paths is manageable; compilers regain advantage as complexity grows.
+                    </MudText>
+                </MudPaper>
+
+                <MudText Typo="Typo.h5" GutterBottom="true" Color="Color.Secondary">Preload Register Values</MudText>
+                <MudPaper Class="pa-4 mb-4" Elevation="1">
+                    <MudText Typo="Typo.body1" Paragraph="true">
+                        Some registers are preloaded when a GCN kernel is launched. These may be driver-dependent.
+                    </MudText>
+                    <MudSimpleTable>
+                        <thead>
+                            <tr>
+                                <th>Reg</th>
+                                <th>Name</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>s[2:3]</td><td>UAV Table Pointer</td></tr>
+                            <tr><td>s[2:3]+0x60</td><td>base_resource_const1 (#T)</td></tr>
+                            <tr><td>s[2:3]+0x68</td><td>base_resource_const2 (#T)</td></tr>
+                            <tr><td>s[4:7]</td><td>Imm Const Buffer 0</td></tr>
+                            <tr><td>s[4:7]+0x00</td><td>Grid Size</td></tr>
+                            <tr><td>s[4:7]+0x04</td><td>Local Size</td></tr>
+                            <tr><td>s[4:7]+0x18</td><td>Base Global ID</td></tr>
+                            <tr><td>s[8:11]</td><td>Imm Const Buffer 1</td></tr>
+                            <tr><td>s[8:11]+0x00</td><td>param1 offset</td></tr>
+                            <tr><td>s[8:11]+0x04</td><td>param2 offset</td></tr>
+                            <tr><td>s[8:11]+0x08</td><td>param3 offset</td></tr>
+                            <tr><td>s12</td><td>Group ID</td></tr>
+                            <tr><td>v0</td><td>Local ID</td></tr>
+                        </tbody>
+                    </MudSimpleTable>
+                </MudPaper>
+
+                <MudText Typo="Typo.h5" GutterBottom="true" Color="Color.Secondary">GCN Assembly Code Writing Tips</MudText>
+                <MudPaper Class="pa-4 mb-4" Elevation="1">
+                    <MudList T="string" Dense="true">
+                        <MudListItem><strong>Plan ahead.</strong> Prototype in a higher-level language first to validate logic and shape the assembly.</MudListItem>
+                        <MudListItem><strong>Know the ISA.</strong> Study AMD's GCN ISA manual for helpful instructions and options.</MudListItem>
+                        <MudListItem><strong>Unroll to reduce branches.</strong> Fewer jumps often means fewer stalls.</MudListItem>
+                        <MudListItem><strong>Fit in I-cache.</strong> Keep kernels within the CU's shared instruction cache (~32 KB, ≈4–8k instructions).</MudListItem>
+                        <MudListItem><strong>Minimize registers.</strong> More live registers reduce occupancy. Move computations earlier or later to shorten lifetimes.</MudListItem>
+                        <MudListItem><strong>Practice.</strong> Explore, iterate, and read community posts and articles.</MudListItem>
+                    </MudList>
+                    <MudText Typo="Typo.subtitle2" Class="mt-3 mb-2">Register optimization example:</MudText>
+                    <MudText Typo="Typo.body2" Paragraph="true">
+                        Original lifetimes: <code>A,B</code> created at 10, first used at 20 (<code>C=A+B</code>), <code>C</code> used at 30<br/>
+                        Usage = <code>(2 vars * (20-10)) + (1 var * (30-20)) = 30</code><br/>
+                        Move <code>C=A+B</code> to 11 → <code>(2*(11-10)) + (1*(30-11)) = 21</code> → one fewer live register from 11–20.
+                    </MudText>
+                </MudPaper>
+            </div>
+
+            <div id="limitations">
+                <MudText Typo="Typo.h4" GutterBottom="true" Color="Color.Primary">Limitations</MudText>
+                <MudPaper Class="pa-4 mb-4" Elevation="1">
+                    <MudList T="string" Dense="true">
+                        <MudListItem>No support for 3rd-gen "Volcanic Islands" GPUs (Radeon R9 280, Fury, Nano).</MudListItem>
+                        <MudListItem>Sensitive to some driver versions (see System Requirements below).</MudListItem>
+                        <MudListItem>Only AMD GCN 1.0/1.1 GPUs.</MudListItem>
+                    </MudList>
+                </MudPaper>
+            </div>
+
+            <div id="future-wishlist">
+                <MudText Typo="Typo.h4" GutterBottom="true" Color="Color.Primary">Future Wish List</MudText>
+                <MudPaper Class="pa-4 mb-4" Elevation="1">
+                    <MudList T="string" Dense="true">
+                        <MudListItem>Allow reuse of the same variable name safely.</MudListItem>
+                        <MudListItem>Support GCN generation 3.</MudListItem>
+                        <MudListItem>More OpenCL 2.0 support.</MudListItem>
+                        <MudListItem>Broader driver compatibility.</MudListItem>
+                        <MudListItem>Inline assembly via robust dummy kernel generation.</MudListItem>
+                        <MudListItem>Friendlier infix syntax, e.g., <code>varA = varB * varC</code> mapped to the right opcode via types.</MudListItem>
+                        <MudListItem>Type-aware warnings (I/U/F/B) for mismatched ops.</MudListItem>
+                    </MudList>
+                </MudPaper>
+            </div>
+
+            <div id="videos">
+                <MudText Typo="Typo.h4" GutterBottom="true" Color="Color.Primary">Videos</MudText>
+                <MudPaper Class="pa-4 mb-4" Elevation="1">
+                    <MudText Typo="Typo.body1" Paragraph="true">
+                        Tutorial video(s) are available; some parts may be out of date.
+                    </MudText>
+                    <MudLink Href="https://www.youtube.com/results?search_query=asm4gcn" Target="_blank" Color="Color.Primary">
+                        YouTube search for Asm4GCN videos
+                    </MudLink>
+                </MudPaper>
+            </div>
+
+            <div id="system-requirements">
+                <MudText Typo="Typo.h4" GutterBottom="true" Color="Color.Primary">System Requirements</MudText>
+                <MudAlert Severity="Severity.Warning" Class="mb-4">
+                    <strong>Download notes:</strong> This project requires specific hardware. See System Requirements section below.
+                </MudAlert>
+                <MudPaper Class="pa-4 mb-4" Elevation="1">
+                    <MudList T="string" Dense="true">
+                        <MudListItem>AMD GPU with GCN 1.0 or 1.1. 3rd-gen (Volcanic Islands: Radeon R9 280, Fury, Nano) not supported.</MudListItem>
+                        <MudListItem>Supported AMD drivers: 13.251, 14.501, 15.200, 15.201, 15.300, 16.150. Others may not work.</MudListItem>
+                    </MudList>
+                </MudPaper>
+            </div>
+
+            <div id="history">
+                <MudText Typo="Typo.h4" GutterBottom="true" Color="Color.Primary">History</MudText>
+                <MudExpansionPanels>
+                    <MudExpansionPanel>
+                        <div slot="text">
+                            <MudText><strong>Feb 16, 2015</strong> — Initial public release</MudText>
+                        </div>
+                    </MudExpansionPanel>
+                    <MudExpansionPanel>
+                        <div slot="text">
+                            <MudText><strong>Mar 1, 2015</strong> — General fixes and changes</MudText>
+                        </div>
+                        <div>
+                            <MudList T="string" Dense="true">
+                                <MudListItem><strong>Fix:</strong> Variables always used register 0.</MudListItem>
+                                <MudListItem><strong>Fix:</strong> Removed single <code>__asm4GCN</code> block limitation; multiple now supported.</MudListItem>
+                                <MudListItem><strong>Change:</strong> Removed parameter names in headers. Use <code>__asm4GCN myAsmAddFunc (float*,float*){...}</code>.</MudListItem>
+                                <MudListItem><strong>Change:</strong> Merged <code>#ref</code> into normal declarations: <code>s8u myVar s[2:3]</code>.</MudListItem>
+                                <MudListItem><strong>Improved:</strong> Larger autocomplete box; cleaned example code; better syntax highlighting.</MudListItem>
+                                <MudListItem><strong>Removed:</strong> "Auto compile skip" optimization.</MudListItem>
+                                <MudListItem><strong>Added:</strong> <code>ren</code> command for variable rename.</MudListItem>
+                                <MudListItem><strong>Updated:</strong> This article.</MudListItem>
+                            </MudList>
+                        </div>
+                    </MudExpansionPanel>
+                    <MudExpansionPanel>
+                        <div slot="text">
+                            <MudText><strong>April 22, 2015</strong> — Posted on GitHub</MudText>
+                        </div>
+                        <div>
+                            <MudLink Href="https://github.com/SunsetQuest/Asm4GCN" Target="_blank" Color="Color.Primary">
+                                GitHub Repository
+                            </MudLink>
+                        </div>
+                    </MudExpansionPanel>
+                    <MudExpansionPanel>
+                        <div slot="text">
+                            <MudText><strong>July 18, 2015</strong> — Autocomplete and branches</MudText>
+                        </div>
+                        <div>
+                            <MudList T="string" Dense="true">
+                                <MudListItem><strong>Change:</strong> Switched to NOpenCL.</MudListItem>
+                                <MudListItem><strong>Added:</strong> Variable indexing (<code>myVar[1]</code>), VINTRP encodings.</MudListItem>
+                                <MudListItem><strong>Fix:</strong> SAPP encoding (jumps).</MudListItem>
+                                <MudListItem><strong>Fix:</strong> GCN tab autocomplete.</MudListItem>
+                                <MudListItem><strong>Updated:</strong> This article.</MudListItem>
+                            </MudList>
+                        </div>
+                    </MudExpansionPanel>
+                    <MudExpansionPanel>
+                        <div slot="text">
+                            <MudText><strong>August 2, 2015</strong> — Variables</MudText>
+                        </div>
+                        <div>
+                            <MudList T="string" Dense="true">
+                                <MudListItem><strong>New:</strong> Auto-free on last use.</MudListItem>
+                                <MudListItem><strong>New:</strong> Jumps allowed ahead of any statement, not line-bound.</MudListItem>
+                                <MudListItem><strong>Refactor:</strong> Variables class; two-pass pipeline.</MudListItem>
+                                <MudListItem><strong>Removed:</strong> <code>ren</code> (favor redeclare-with-register).</MudListItem>
+                            </MudList>
+                        </div>
+                    </MudExpansionPanel>
+                    <MudExpansionPanel>
+                        <div slot="text">
+                            <MudText><strong>August 9, 2015</strong> — General updates</MudText>
+                        </div>
+                        <div>
+                            <MudList T="string" Dense="true">
+                                <MudListItem><strong>New:</strong> Inline var declarations (<code>v_mov_b32 v4u myNewVar, anyVar</code>).</MudListItem>
+                                <MudListItem><strong>New:</strong> Multiple labels mixed with statements on one line.</MudListItem>
+                                <MudListItem><strong>New:</strong> Same-instruction recycle of freed registers.</MudListItem>
+                                <MudListItem><strong>New:</strong> Line continuation with <code>/</code>.</MudListItem>
+                                <MudListItem><strong>New:</strong> <code>#define(...)</code> helpers to view S/V variables.</MudListItem>
+                                <MudListItem><strong>New:</strong> Ctrl-Y redo.</MudListItem>
+                                <MudListItem><strong>New:</strong> Variable-usage warnings.</MudListItem>
+                                <MudListItem><strong>New:</strong> Declare reusing existing variable (optional index).</MudListItem>
+                                <MudListItem><strong>Change:</strong> Commas required between operands (spaces no longer separate).</MudListItem>
+                                <MudListItem><strong>Change:</strong> Defines processed before labels and in reverse order.</MudListItem>
+                                <MudListItem><strong>New:</strong> Example: fast wavefront sum reduction in 18 instructions without shared memory.</MudListItem>
+                            </MudList>
+                        </div>
+                    </MudExpansionPanel>
+                    <MudExpansionPanel>
+                        <div slot="text">
+                            <MudText><strong>Nov 2015 - Apr 2016</strong> — Final updates</MudText>
+                        </div>
+                        <div>
+                            <MudList T="string" Dense="true">
+                                <MudListItem><strong>New:</strong> Friendly infix syntax for <code>+,-,*,&gt;&gt;,&lt;&lt;</code>. E.g., <code>localSizeIdx = laneId + vLocalSize</code>.</MudListItem>
+                                <MudListItem><strong>Update:</strong> Prompt for kernel export.</MudListItem>
+                                <MudListItem><strong>Update:</strong> Added driver versions 15.300 and 16.150; code cleanup.</MudListItem>
+                                <MudListItem><strong>Fix:</strong> Multi-GPU selection; works with &gt;1 GCN GPU but needs adjustments to use both.</MudListItem>
+                                <MudListItem><strong>Fix:</strong> Corrected opcodes <code>DS_WRITE_SRC2_B32=141</code> and <code>DS_WRITE_SRC2_B64=205</code>.</MudListItem>
+                            </MudList>
+                        </div>
+                    </MudExpansionPanel>
+                </MudExpansionPanels>
+            </div>
+
+            <div id="other-assemblers">
+                <MudText Typo="Typo.h4" GutterBottom="true" Color="Color.Primary">Other GCN Assemblers</MudText>
+                <MudPaper Class="pa-4 mb-4" Elevation="1">
+                    <MudList T="string" Dense="true">
+                        <MudListItem>
+                            <strong>cmingcnasm</strong> — Minimal GCN assembler in C for GCC/Linux by Sylvain Bertrand. Links: 
+                            <MudLink Href="https://github.com/sylware/cmingcnasm" Target="_blank" Color="Color.Primary">GitHub</MudLink>, 
+                            <MudLink Href="http://code.google.com/p/cminAsm4GCN/" Target="_blank" Color="Color.Primary">GoogleCode</MudLink>
+                        </MudListItem>
+                        <MudListItem>
+                            <strong>gcnasm</strong> — Open-source GCN assembler in C by Daniel Bali. Efficient low-level C, very fast. Links: 
+                            <MudLink Href="https://github.com/balidani/GcnAsm" Target="_blank" Color="Color.Primary">GitHub</MudLink>, 
+                            <MudLink Href="http://openwall.info/wiki/john/development/GCN-ISA" Target="_blank" Color="Color.Primary">OpenWall</MudLink>
+                        </MudListItem>
+                        <MudListItem>
+                            <strong>HetPas Assembler (Windows)</strong> — By Realhet. Full, feature-rich Windows assembler with Pascal-like host code. Requires disabling Data Execution Prevention; see instructions on the site. Updated frequently; now includes variables. 
+                            <MudLink Href="http://realhet.wordpress.com/" Target="_blank" Color="Color.Primary">Website</MudLink>
+                        </MudListItem>
+                    </MudList>
+                </MudPaper>
+            </div>
+
+            <div id="thanks">
+                <MudText Typo="Typo.h4" GutterBottom="true" Color="Color.Primary">A Special Thanks To</MudText>
+                <MudPaper Class="pa-4 mb-4" Elevation="1">
+                    <MudList T="string" Dense="true">
+                        <MudListItem>
+                            <strong>AMD</strong> for publishing 
+                            <MudLink Href="http://developer.amd.com/resources/documentation-articles/developer-guides-manuals/" Target="_blank" Color="Color.Primary">GCN ISA manuals</MudLink>.
+                        </MudListItem>
+                        <MudListItem>
+                            <strong><MudLink Href="https://github.com/balidani" Target="_blank" Color="Color.Primary">Daniel Bali</MudLink></strong> for an excellent open-source 
+                            <MudLink Href="https://github.com/ukasz/amd-gcn-isa-assembler" Target="_blank" Color="Color.Primary">GCN assembler</MudLink> that informed this work.
+                        </MudListItem>
+                        <MudListItem>
+                            <strong>Derek Gerstmann</strong> for a clear OpenCL example; adapted to C# with NOpenCL as the GUI default.
+                        </MudListItem>
+                        <MudListItem>
+                            <strong>Pavel Torgashov</strong> for 
+                            <MudLink Href="http://www.codeproject.com/Articles/161871/Fast-Colored-TextBox-for-syntax-highlighting" Target="_blank" Color="Color.Primary">FastColoredTextBox</MudLink> and 
+                            <MudLink Href="http://www.codeproject.com/Articles/365974/Autocomplete-Menu" Target="_blank" Color="Color.Primary">Autocomplete menu</MudLink>.
+                        </MudListItem>
+                        <MudListItem>
+                            <strong>Realhet</strong> for 
+                            <MudLink Href="https://realhet.wordpress.com/" Target="_blank" Color="Color.Primary">HetPas</MudLink> and many insightful posts on the 
+                            <MudLink Href="https://community.amd.com/people/realhet/activity" Target="_blank" Color="Color.Primary">AMD forums</MudLink> and 
+                            <MudLink Href="https://realhet.wordpress.com" Target="_blank" Color="Color.Primary">WordPress</MudLink>.
+                        </MudListItem>
+                        <MudListItem>
+                            <strong><MudLink Href="http://tunnelvisionlabs.com/" Target="_blank" Color="Color.Primary">Tunnel Vision Laboratories</MudLink></strong> for the 
+                            <MudLink Href="https://github.com/tunnelvisionlabs/NOpenCL" Target="_blank" Color="Color.Primary">NOpenCL</MudLink> wrapper by Sam Harwell.
+                        </MudListItem>
+                    </MudList>
+                </MudPaper>
+            </div>
+        </MudItem>
+    </MudGrid>
+</MudContainer>

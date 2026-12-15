@@ -1,0 +1,613 @@
+﻿@page "/"
+
+<PageTitle>Ryan White - AI Innovation & Systems Programming</PageTitle>
+
+<style>
+    .hero-gradient {
+        background: linear-gradient(135deg, #2A3132 0%, #763626 50%, #90AFC5 100%);
+        opacity: 0.1;
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        border-radius: inherit;
+    }
+
+    .project-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+        .project-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        }
+
+    .tech-chip {
+        background: rgba(144, 175, 197, 0.1);
+        border: 1px solid rgba(144, 175, 197, 0.3);
+    }
+
+    .chip-stack {
+        flex-wrap: wrap;
+    }
+
+    .feature-list-item::before {
+        content: "▸";
+        color: #90AFC5;
+        font-weight: bold;
+        margin-right: 8px;
+    }
+
+    .video-container {
+        position: relative;
+        width: 100%;
+        padding-bottom: 56.25%; /* 16:9 aspect ratio */
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        background: #1a1a1a;
+    }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+    .section-divider {
+        height: 2px;
+        background: linear-gradient(90deg, transparent, #90AFC5, transparent);
+        margin: 3rem 0;
+    }
+</style>
+
+<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="mt-0 pt-0">
+    <!-- Hero Section -->
+    <MudPaper Elevation="0" Class="pa-8 mb-8 position-relative" Style="background: transparent;">
+        <div class="hero-gradient"></div>
+        <MudGrid AlignItems="AlignItems.Center" Spacing="4">
+            <MudItem Xs="12" Md="8">
+                <MudText Typo="Typo.h2" Class="mb-3" Style="font-weight: 700; color: var(--mud-palette-text-primary);">
+                    Hello, world—welcome.
+                </MudText>
+                <MudText Typo="Typo.h5" Class="mb-4" Style="color: #763626; font-weight: 500;">
+                    AI • GPU • Math • Tools — Computing Hobbyist
+                </MudText>
+                <MudText Typo="Typo.body1" Class="mb-4" Style="line-height: 1.7;">
+                    I’m Ryan Scott White. I hope you find something helpful here.
+                    I build code and tools at the intersection of artificial intelligence, GPU computing, and systems programming to make a positive impact.
+                    By day I work in government IT; by night I experiment with new ideas. Thank you for visiting.
+                </MudText>
+                <MudStack Row="true" Spacing="2" Class="chip-stack">
+                    <MudChip T="string" Icon="@Icons.Material.Filled.LocationOn" Color="Color.Default" Variant="Variant.Text">
+                        San Francisco Bay Area
+                    </MudChip>
+                    <MudChip T="string" Icon="@Icons.Material.Filled.Code" Color="Color.Default" Variant="Variant.Text">
+                        AI · Math · Binary · Assembly
+                    </MudChip>
+                    <MudChip T="string" Icon="@Icons.Material.Filled.Memory" Color="Color.Default" Variant="Variant.Text">
+                        GPU Computing
+                    </MudChip>
+                </MudStack>
+            </MudItem>
+            <MudItem Xs="12" Md="4" Class="text-center">
+                <MudIcon Icon="@Icons.Material.Filled.Psychology"
+                         Style="font-size: 120px; color: #90AFC5; opacity: 0.7;" />
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    <div class="section-divider"></div>
+
+    <!-- Featured Projects Section -->
+    <MudText Typo="Typo.h3" Class="mb-2" Style="font-weight: 600; color: var(--mud-palette-text-primary);">
+        Featured Projects
+    </MudText>
+    <MudText Typo="Typo.subtitle1" Class="mb-6" Style="color: #666;">
+        Tools and research in AI, GPU computing, and systems optimization..
+    </MudText>
+
+    <MudGrid Spacing="4">
+        <!-- GCN Assembler - Featured Large Card -->
+        <MudItem Xs="12">
+            <MudCard Class="project-card" Elevation="2">
+                <MudCardContent>
+                    <MudGrid Spacing="3">
+                        <MudItem Xs="12" Md="7">
+                            <MudStack Spacing="2">
+                                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                                    <MudIcon Icon="@Icons.Material.Filled.Rocket" Color="Color.Primary" />
+                                    <MudText Typo="Typo.h5" Style="font-weight: 600;">
+                                        GCN Assembler for AMD GPUs
+                                    </MudText>
+                                    <MudChip T="string" Size="Size.Small" Color="Color.Warning" Variant="Variant.Outlined">
+                                        World's First
+                                    </MudChip>
+                                </MudStack>
+
+                                <MudText Typo="Typo.body1" Class="mb-3">
+                                    First directly-usable open-source AMD GCN GPU assembler/compiler written in C# (.NET),
+                                    introducing some new ideas for GPU programming efficiency.
+                                </MudText>
+
+                                <MudText Typo="Typo.subtitle2" Style="font-weight: 600; color: #763626;">
+                                    Key Innovations:
+                                </MudText>
+
+                                <MudList T="string" Dense="true" Class="pl-2">
+                                    <MudListItem T="string" Class="feature-list-item py-1">
+                                        Three-letter abbreviated datatypes (v4i, s8f) for intuitive register management
+                                    </MudListItem>
+                                    <MudListItem T="string" Class="feature-list-item py-1">
+                                        Automatic register allocation with manual override capability
+                                    </MudListItem>
+                                    <MudListItem T="string" Class="feature-list-item py-1">
+                                        Inline variable declarations directly in assembly instructions
+                                    </MudListItem>
+                                    <MudListItem T="string" Class="feature-list-item py-1">
+                                        Advanced variable indexing for multi-register operations
+                                    </MudListItem>
+                                </MudList>
+
+                                <MudStack Row="true" Spacing="2" Class="mt-3">
+                                    <MudButton StartIcon="@Icons.Material.Filled.Article"
+                                               Href="https://www.codeproject.com/Articles/872477/Assembler-for-AMD-s-GCN-GPU"
+                                               Target="_blank"
+                                               Variant="Variant.Outlined"
+                                               Color="Color.Primary">
+                                        CodeProject Article
+                                    </MudButton>
+                                    <MudButton StartIcon="@Icons.Custom.Brands.GitHub"
+                                               Href="https://github.com/SunsetQuest/Asm4GCN"
+                                               Target="_blank"
+                                               Variant="Variant.Filled"
+                                               Color="Color.Primary">
+                                        View Source
+                                    </MudButton>
+                                </MudStack>
+
+                                <MudStack Row="true" Spacing="1" Class="mt-2">
+                                    <MudChip T="string" Size="Size.Small" Class="tech-chip">C#</MudChip>
+                                    <MudChip T="string" Size="Size.Small" Class="tech-chip">.NET</MudChip>
+                                    <MudChip T="string" Size="Size.Small" Class="tech-chip">AMD GPU</MudChip>
+                                    <MudChip T="string" Size="Size.Small" Class="tech-chip">Assembly</MudChip>
+                                </MudStack>
+                            </MudStack>
+                        </MudItem>
+                        <MudItem Xs="12" Md="5">
+                            <div class="video-container">
+                                <iframe src="https://www.youtube.com/embed/Lq7vOCCwZco"
+                                        title="GCN Assembler for AMD GPUs"
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                        allowfullscreen></iframe>
+                            </div>
+                            <MudText Typo="Typo.caption" Align="Align.Center" Class="mt-2">
+                                Built: February 2015
+                            </MudText>
+                        </MudItem>
+                    </MudGrid>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+
+        <!-- CudaPAD -->
+        <MudItem Xs="12" Lg="6">
+            <MudCard Class="project-card" Elevation="2">
+                <MudCardContent Class="d-flex flex-column" Style="height: 100%;">
+                    <MudStack Spacing="2" Style="flex: 1;">
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                            <MudIcon Icon="@Icons.Material.Filled.DeveloperBoard" Color="Color.Secondary" />
+                            <MudText Typo="Typo.h5" Style="font-weight: 600;">CudaPAD</MudText>
+                            <MudChip T="string" Size="Size.Small" Color="Color.Success" Variant="Variant.Outlined">
+                                Pioneer
+                            </MudChip>
+                        </MudStack>
+
+                        <MudText Typo="Typo.body1">
+                            The first-of-its-kind, side-by-side real-time assembly diff with visual aids.
+                        </MudText>
+
+                        <MudText Typo="Typo.subtitle2" Style="font-weight: 600; color: #763626;">
+                            Breakthrough Features:
+                        </MudText>
+
+                        <MudList T="string" Dense="true" Class="pl-2">
+                            <MudListItem T="string" Class="feature-list-item py-1">
+                                Real-time recompilation with instant visual diff
+                            </MudListItem>
+                            <MudListItem T="string" Class="feature-list-item py-1">
+                                Intelligent source-to-assembly alignment
+                            </MudListItem>
+                            <MudListItem T="string" Class="feature-list-item py-1">
+                                Advanced register analysis and highlighting
+                            </MudListItem>
+                        </MudList>
+                    </MudStack>
+
+                    <div class="video-container mt-3">
+                        <iframe src="https://www.youtube.com/embed/SyPztdTjhmQ"
+                                title="CudaPAD"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowfullscreen></iframe>
+                    </div>
+
+                    <MudStack Row="true" Spacing="2" Class="mt-3">
+                        <MudButton StartIcon="@Icons.Material.Filled.Article"
+                                   Href="https://www.codeproject.com/Articles/999744/CudaPAD"
+                                   Target="_blank"
+                                   Size="Size.Small"
+                                   Variant="Variant.Text"
+                                   Color="Color.Primary">
+                            Article
+                        </MudButton>
+                        <MudButton StartIcon="@Icons.Custom.Brands.GitHub"
+                                   Href="https://github.com/SunsetQuest/CudaPAD"
+                                   Target="_blank"
+                                   Size="Size.Small"
+                                   Variant="Variant.Text"
+                                   Color="Color.Primary">
+                            GitHub
+                        </MudButton>
+                    </MudStack>
+
+                    <MudStack Row="true" Spacing="1" Class="mt-2">
+                        <MudChip T="string" Size="Size.Small" Class="tech-chip">CUDA</MudChip>
+                        <MudChip T="string" Size="Size.Small" Class="tech-chip">C++</MudChip>
+                        <MudChip T="string" Size="Size.Small" Class="tech-chip">GPU</MudChip>
+                    </MudStack>
+
+                    <MudText Typo="Typo.caption" Align="Align.Right" Class="mt-2">
+                        Built: December 2008
+                    </MudText>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+
+        
+        <!-- BigFloat -->
+        <MudItem Xs="12" Lg="6">
+            <MudCard Class="project-card" Elevation="2">
+                <MudCardContent Class="d-flex flex-column" Style="height: 100%;">
+                    <MudStack Spacing="2" Style="flex: 1;">
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                            <MudIcon Icon="@Icons.Material.Filled.Functions" Color="Color.Primary" />
+                            <MudText Typo="Typo.h5" Style="font-weight: 600;">BigFloat Arbitrary Precision</MudText>
+                            <MudChip T="string" Size="Size.Small" Color="Color.Primary" Variant="Variant.Outlined">
+                                New
+                            </MudChip>
+                        </MudStack>
+
+                        <MudText Typo="Typo.body1">
+                            High-precision floating point arithmetic toolkit designed for scientific computing,
+                            supporting exact rounding, transcendental functions, and deterministic results on modern hardware.
+                        </MudText>
+
+                        <MudImage Src="images/BigFloat/light.png"
+                                  DarkSrc="images/BigFloat/dark.png"
+                                  Alt="BigFloat computation session preview"
+                                  Class="mt-2 rounded"
+                                  Style="width: 100%;"
+                                  Elevation="1" />
+
+                        <MudText Typo="Typo.subtitle2" Style="font-weight: 600; color: #763626;" Class="mt-3">
+                            Built for:
+                        </MudText>
+
+                        <MudList T="string" Dense="true" Class="pl-2">
+                            <MudListItem T="string" Class="feature-list-item py-1">
+                                Predictable arbitrary-precision floats with IEEE-inspired semantics
+                            </MudListItem>
+                            <MudListItem T="string" Class="feature-list-item py-1">
+                                Configurable precision per operation for reproducible research
+                            </MudListItem>
+                            <MudListItem T="string" Class="feature-list-item py-1">
+                                Hardware-accelerated polynomial approximations for speed
+                            </MudListItem>
+                        </MudList>
+                    </MudStack>
+
+                    <MudStack Row="true" Spacing="2" Class="mt-3">
+                        <MudButton StartIcon="@Icons.Material.Filled.Language"
+                                   Href="https://bigfloat.org/"
+                                   Target="_blank"
+                                   Size="Size.Small"
+                                   Variant="Variant.Filled"
+                                   Color="Color.Primary">
+                            Visit BigFloat
+                        </MudButton>
+                        <MudButton StartIcon="@Icons.Custom.Brands.GitHub"
+                                   Href="https://github.com/SunsetQuest/BigFloat"
+                                   Target="_blank"
+                                   Size="Size.Small"
+                                   Variant="Variant.Text"
+                                   Color="Color.Primary">
+                            GitHub
+                        </MudButton>
+                        <MudButton StartIcon="@Icons.Material.Filled.Description"
+                                   Href="https://bigfloat.org/docs"
+                                   Target="_blank"
+                                   Size="Size.Small"
+                                   Variant="Variant.Text"
+                                   Color="Color.Primary">
+                            Docs
+                        </MudButton>
+                    </MudStack>
+
+                    <MudStack Row="true" Spacing="1" Class="mt-2">
+                        <MudChip T="string" Size="Size.Small" Class="tech-chip">C#</MudChip>
+                        <MudChip T="string" Size="Size.Small" Class="tech-chip">.NET</MudChip>
+                        <MudChip T="string" Size="Size.Small" Class="tech-chip">Numerics</MudChip>
+                        <MudChip T="string" Size="Size.Small" Class="tech-chip">Arbitrary Precision</MudChip>
+                    </MudStack>
+
+                    <MudText Typo="Typo.caption" Align="Align.Right" Class="mt-2">
+                        Built: 2024
+                    </MudText>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+
+        <!-- BigCalculator -->
+        <MudItem Xs="12" Lg="6">
+            <MudCard Class="project-card" Elevation="2">
+                <MudCardContent Class="d-flex flex-column" Style="height: 100%;">
+                    <MudStack Spacing="2" Style="flex: 1;">
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                            <MudIcon Icon="@Icons.Material.Filled.Calculate" Color="Color.Secondary" />
+                            <MudText Typo="Typo.h5" Style="font-weight: 600;">BigCalculator</MudText>
+                            <MudChip T="string" Size="Size.Small" Color="Color.Secondary" Variant="Variant.Outlined">
+                                Companion App
+                            </MudChip>
+                        </MudStack>
+
+                        <MudText Typo="Typo.body1">
+                            Web-based laboratory for exploring ultra-high-precision mathematics powered by BigFloat.
+                            Visualizes numeric growth, rounding behavior, and algorithm performance with shareable workspaces.
+                        </MudText>
+
+                        <MudImage Src="images/BigCalculator/light.png"
+                                  DarkSrc="images/BigCalculator/dark.png"
+                                  Alt="BigCalculator workspace preview"
+                                  Class="mt-2 rounded"
+                                  Style="width: 100%;"
+                                  Elevation="1" />
+
+                        <MudText Typo="Typo.subtitle2" Style="font-weight: 600; color: #763626;" Class="mt-3">
+                            Highlights:
+                        </MudText>
+
+                        <MudList T="string" Dense="true" Class="pl-2">
+                            <MudListItem T="string" Class="feature-list-item py-1">
+                                Live precision controls with immediate recalculation feedback
+                            </MudListItem>
+                            <MudListItem T="string" Class="feature-list-item py-1">
+                                Graphing tools for convergence and error analysis
+                            </MudListItem>
+                            <MudListItem T="string" Class="feature-list-item py-1">
+                                Exportable sessions for collaboration and teaching
+                            </MudListItem>
+                        </MudList>
+                    </MudStack>
+
+                    <MudStack Row="true" Spacing="2" Class="mt-3">
+                        <MudButton StartIcon="@Icons.Material.Filled.Language"
+                                   Href="https://bigcalculator.org/"
+                                   Target="_blank"
+                                   Size="Size.Small"
+                                   Variant="Variant.Filled"
+                                   Color="Color.Secondary">
+                            Visit BigCalculator
+                        </MudButton>
+                        <MudButton StartIcon="@Icons.Custom.Brands.GitHub"
+                                   Href="https://github.com/SunsetQuest/BigCalculator"
+                                   Target="_blank"
+                                   Size="Size.Small"
+                                   Variant="Variant.Text"
+                                   Color="Color.Secondary">
+                            GitHub
+                        </MudButton>
+                        <MudButton StartIcon="@Icons.Material.Filled.VideoLibrary"
+                                   Href="https://bigcalculator.org/tutorials"
+                                   Target="_blank"
+                                   Size="Size.Small"
+                                   Variant="Variant.Text"
+                                   Color="Color.Secondary">
+                            Tutorials
+                        </MudButton>
+                    </MudStack>
+
+                    <MudStack Row="true" Spacing="1" Class="mt-2">
+                        <MudChip T="string" Size="Size.Small" Class="tech-chip">WebAssembly</MudChip>
+                        <MudChip T="string" Size="Size.Small" Class="tech-chip">MudBlazor</MudChip>
+                        <MudChip T="string" Size="Size.Small" Class="tech-chip">Visualization</MudChip>
+                        <MudChip T="string" Size="Size.Small" Class="tech-chip">Education</MudChip>
+                    </MudStack>
+
+                    <MudText Typo="Typo.caption" Align="Align.Right" Class="mt-2">
+                        Built: 2024
+                    </MudText>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+
+        <!-- Detecting Infinite Loops -->
+        <MudItem Xs="12" Lg="6">
+            <MudCard Class="project-card" Elevation="2">
+                <MudCardContent Class="d-flex flex-column" Style="height: 100%;">
+                    <MudStack Spacing="2" Style="flex: 1;">
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                            <MudIcon Icon="@Icons.Material.Filled.AllInclusive" Color="Color.Info" />
+                            <MudText Typo="Typo.h5" Style="font-weight: 600;">
+                                Detecting Infinite Loops
+                            </MudText>
+                            <MudChip T="string" Size="Size.Small" Color="Color.Info" Variant="Variant.Outlined">
+                                Research
+                            </MudChip>
+                        </MudStack>
+
+                        <MudText Typo="Typo.body1">
+                            Original research on halting problem detection for finite-memory programs,
+                            exploring novel approaches without prior research references.
+                        </MudText>
+
+                        <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true" Class="mt-2">
+                            <MudText Typo="Typo.body2">
+                                <b>Key Insight:</b> Programs with finite memory can be analyzed for halting behavior
+                                through state-space exploration techniques.
+                            </MudText>
+                        </MudAlert>
+                    </MudStack>
+
+                    <div class="video-container mt-3">
+                        <iframe src="https://www.youtube.com/embed/Uc9DnTm2hDI"
+                                title="Detecting infinite loops"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowfullscreen></iframe>
+                    </div>
+
+                    <MudStack Row="true" Spacing="1" Class="mt-3">
+                        <MudChip T="string" Size="Size.Small" Class="tech-chip">Theory</MudChip>
+                        <MudChip T="string" Size="Size.Small" Class="tech-chip">Algorithms</MudChip>
+                        <MudChip T="string" Size="Size.Small" Class="tech-chip">Research</MudChip>
+                    </MudStack>
+
+                    <MudText Typo="Typo.caption" Align="Align.Right" Class="mt-2">
+                        Built: August 2019
+                    </MudText>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+
+        <!-- Outlook Deduplication Tool -->
+        <MudItem Xs="12" Md="6">
+            <MudCard Class="project-card" Elevation="2">
+                <MudCardContent>
+                    <MudStack Spacing="2">
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                            <MudIcon Icon="@Icons.Material.Filled.CleaningServices" Color="Color.Warning" />
+                            <MudText Typo="Typo.h5" Style="font-weight: 600;">
+                                Outlook Message Deduplication
+                            </MudText>
+                        </MudStack>
+
+                        <MudText Typo="Typo.body2">
+                            Efficiently remove duplicate emails from Outlook on Windows.
+                            Essential tool for cleaning up accidental message copies.
+                        </MudText>
+
+                        <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Dense="true" Class="mt-2">
+                            <MudText Typo="Typo.caption">
+                                Always backup data before use
+                            </MudText>
+                        </MudAlert>
+
+                        <MudButton Href="/OutlookDuplicateEmail"
+                                   Size="Size.Small"
+                                   Variant="Variant.Text"
+                                   Color="Color.Primary"
+                                   Class="mt-3">
+                            View Documentation
+                        </MudButton>
+
+                        <MudStack Row="true" Spacing="1" Class="mt-2">
+                            <MudChip T="string" Size="Size.Small" Class="tech-chip">Windows</MudChip>
+                            <MudChip T="string" Size="Size.Small" Class="tech-chip">Outlook</MudChip>
+                            <MudChip T="string" Size="Size.Small" Class="tech-chip">Utility</MudChip>
+                        </MudStack>
+
+                        <MudText Typo="Typo.caption" Style="color: #888;">
+                            Built: October 2022
+                        </MudText>
+                    </MudStack>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+
+        <!-- Text Template Transformation Engine -->
+        <MudItem Xs="12" Md="6">
+            <MudCard Class="project-card" Elevation="2">
+                <MudCardContent>
+                    <MudStack Spacing="2">
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                            <MudIcon Icon="@Icons.Material.Filled.Transform" Color="Color.Tertiary" />
+                            <MudText Typo="Typo.h5" Style="font-weight: 600;">
+                                Text Template Transformation Engine
+                            </MudText>
+                        </MudStack>
+
+                        <MudText Typo="Typo.body2">
+                            Lightweight T4-alternative for template-based code generation.
+                            Uses unobtrusive comment markers to avoid tooling conflicts.
+                        </MudText>
+
+                        <MudText Typo="Typo.caption" Class="mt-2">
+                            <code Style="background: rgba(42, 49, 50, 0.1); padding: 2px 6px; border-radius: 3px;">
+                                *: code-here :*
+                            </code> syntax preserves IDE features
+                        </MudText>
+
+                        <MudStack Row="true" Spacing="2" Class="mt-3">
+                            <MudButton Href="https://www.codeproject.com/Articles/867045/Text-Template-Transformation-Engine-Code-Generatio"
+                                       Target="_blank"
+                                       Size="Size.Small"
+                                       Variant="Variant.Text"
+                                       Color="Color.Primary">
+                                CodeProject
+                            </MudButton>
+                            <MudButton Href="https://github.com/SunsetQuest/TextTemplateTransformationEngine"
+                                       Target="_blank"
+                                       Size="Size.Small"
+                                       Variant="Variant.Text"
+                                       Color="Color.Primary">
+                                GitHub
+                            </MudButton>
+                        </MudStack>
+
+                        <MudStack Row="true" Spacing="1" Class="mt-2">
+                            <MudChip T="string" Size="Size.Small" Class="tech-chip">C#</MudChip>
+                            <MudChip T="string" Size="Size.Small" Class="tech-chip">Code Gen</MudChip>
+                        </MudStack>
+
+                        <MudText Typo="Typo.caption" Style="color: #888;">
+                            Built: January 2015
+                        </MudText>
+                    </MudStack>
+                </MudCardContent>
+            </MudCard>
+        </MudItem>
+    </MudGrid>
+
+    <div class="section-divider"></div>
+
+    <!-- Connect Section -->
+    <MudPaper Elevation="0" Class="pa-6 mt-8 mb-4 text-center" Style="background: rgba(144, 175, 197, 0.05); border-radius: 12px;">
+        <MudText Typo="Typo.h4" Class="mb-3" Style="font-weight: 600; color: var(--mud-palette-text-primary);">
+            Let's Build Something Amazing
+        </MudText>
+        <MudText Typo="Typo.body1" Class="mb-4">
+            Interested in AI, GPU computing, or systems programming?
+            Let's connect and explore the possibilities.
+        </MudText>
+        <MudStack Row="true" Spacing="2" Justify="Justify.Center">
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       Size="Size.Large"
+                       StartIcon="@Icons.Custom.Brands.GitHub">
+                GitHub Profile
+            </MudButton>
+            <MudButton Variant="Variant.Outlined"
+                       Color="Color.Primary"
+                       Size="Size.Large"
+                       StartIcon="@Icons.Material.Filled.Email">
+                Get in Touch
+            </MudButton>
+        </MudStack>
+    </MudPaper>
+</MudContainer>

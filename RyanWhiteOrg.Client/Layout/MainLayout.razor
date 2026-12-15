@@ -1,0 +1,297 @@
+﻿@inherits LayoutComponentBase
+@inject NavigationManager NavigationManager
+
+
+<MudThemeProvider Theme="@_theme" IsDarkMode="_isDarkMode" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<MudLayout>
+    <MudAppBar Elevation="1" Class="custom-appbar">
+        <!-- Menu Toggle !-->
+        <MudIconButton Icon="@Icons.Material.Filled.Menu"
+                       Color="Color.Inherit"
+                       Edge="Edge.Start"
+                       OnClick="@((e) => DrawerToggle())"
+                       aria-label="Toggle navigation menu" />
+
+        <Logo OnClick="@(() => NavigationManager.NavigateTo("/"))" />
+        <div class="logo-container">
+                <span class="logo-tagline">AI & GPU Computing Pioneer</span>
+        </div>
+
+        <MudSpacer />
+
+        <!-- Right Actions !-->
+        <div class="header-actions">
+            <!-- GitHub Link !-->
+            <MudTooltip Text="GitHub">
+                <MudIconButton Icon="@Icons.Custom.Brands.GitHub"
+                               Color="Color.Inherit"
+                               Href="https://github.com/SunsetQuest"
+                               Target="_blank" />
+            </MudTooltip>
+
+            <!-- Theme Toggle !-->
+            <MudTooltip Text="@(_isDarkMode ? "Switch to Light Mode" : "Switch to Dark Mode")">
+                <MudIconButton Icon="@(DarkLightModeButtonIcon)"
+                               Color="Color.Inherit"
+                               OnClick="@DarkModeToggle"
+                               Class="theme-toggle-btn" />
+            </MudTooltip>
+
+            <!-- Settings Menu !-->
+            <MudMenu Icon="@Icons.Material.Filled.MoreVert" Color="Color.Inherit" AnchorOrigin="Origin.BottomRight">
+                <MudMenuItem Icon="@Icons.Material.Filled.Info" Href="https://www.linkedin.com/in/sunsetquest/">Linked-In</MudMenuItem>
+                <MudMenuItem Icon="@Icons.Material.Filled.Code" Href="https://github.com/SunsetQuest?tab=repositories">Code Repos</MudMenuItem>
+            </MudMenu>
+        </div>
+    </MudAppBar>
+
+    <MudDrawer @bind-Open="_drawerOpen"
+               ClipMode="DrawerClipMode.Always"
+               Elevation="2"
+               Variant="@DrawerVariant.Responsive"
+               Breakpoint="Breakpoint.Lg"
+               Class="custom-drawer">
+
+        <!-- Drawer Header !-->
+        <MudDrawerHeader Class="drawer-header">
+            <MudText Typo="Typo.h6" Class="drawer-title">Navigation</MudText>
+        </MudDrawerHeader>
+
+        <NavMenu />
+
+        <!-- Drawer Footer !-->
+        <div class="drawer-footer">
+            <MudText Typo="Typo.caption" Align="Align.Center" Class="text-muted">
+                © @DateTime.Now.Year Ryan White
+            </MudText>
+        </div>
+    </MudDrawer>
+
+    <MudMainContent Class="main-content">
+        <MudContainer MaxWidth="MaxWidth.Large" Class="pt-4 pb-8">
+            @Body
+        </MudContainer>
+    </MudMainContent>
+</MudLayout>
+
+<style>
+    <!-- Essential styles for the header !-->
+    .custom-appbar {
+        backdrop-filter: blur(10px);
+        transition: all 0.3s ease;
+        border-bottom: 1px solid var(--mud-palette-divider);
+    }
+
+    <!-- Logo container base styles !-->
+    .logo-container {
+        margin-left: 16px;
+    }
+
+
+    .logo-dot-org {
+        font-size: 1.375rem;
+        font-weight: 600;
+        color: #763626;
+        margin-left: 2px;
+        opacity: 0.95;
+    }
+
+    <!-- Tagline styles !-->
+    .logo-with-tagline {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .logo-tagline {
+        font-size: 0.65rem;
+        color: #90AFC5;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-top: -4px;
+        margin-left: 2px;
+        opacity: 0.8;
+    }
+
+    <!-- Header actions !-->
+    .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    <!-- Theme toggle animation !-->
+    .theme-toggle-btn {
+        transition: transform 0.3s ease;
+    }
+
+    .theme-toggle-btn:hover {
+        transform: rotate(180deg);
+    }
+
+    .mud-theme-light .logo-tagline {
+        color: #7395AD;
+    }
+
+    <!-- Responsive ! -->
+    .logo-dot-org {
+        font-size: 1.125rem;
+    }
+
+    @@media (max-width: 768px) {
+        .logo-tagline
+    {
+        display: none;
+    }
+
+    }
+</style>
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>
+
+@code {
+    private bool _drawerOpen = false;
+    private bool _isDarkMode = true;
+    private MudTheme? _theme = null;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+
+        _theme = new()
+        {
+            PaletteLight = _lightPalette,
+            PaletteDark = _darkPalette,
+            LayoutProperties = new LayoutProperties()
+            {
+                DrawerWidthLeft = "260px",
+                AppbarHeight = "64px"
+            },
+            Typography = new Typography()
+            {
+                Default = new DefaultTypography()
+                {
+                    FontFamily = new[] { "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif" }
+                }
+            }
+        };
+    }
+
+    private void DrawerToggle()
+    {
+        _drawerOpen = !_drawerOpen;
+    }
+
+    private void DarkModeToggle()
+    {
+        _isDarkMode = !_isDarkMode;
+    }
+
+    private readonly PaletteLight _lightPalette = new()
+    {
+        Primary = "#90AFC5",           // Sky blue as primary
+        PrimaryDarken = "#7395AD",      // Darker sky blue
+        Secondary = "#763626",          // Deep rust as secondary
+        SecondaryDarken = "#5A2A1F",    // Darker rust
+        Tertiary = "#2A3132",           // Dark charcoal as tertiary
+        Black = "#2A3132",              // Dark charcoal for black
+        White = "#FFFFFF",
+        Background = "#FAFAFA",
+        BackgroundGray = "#F5F5F5",
+        Surface = "#FFFFFF",
+        AppbarText = "#2A3132",         // Dark charcoal for appbar text
+        AppbarBackground = "rgba(255,255,255,0.98)",
+        DrawerBackground = "#FFFFFF",
+        DrawerText = "#2A3132",         // Dark charcoal
+        DrawerIcon = "#763626",         // Deep rust for drawer icons
+        ActionDefault = "#90AFC5",      // Sky blue for default actions
+        ActionDisabled = "#9999994d",
+        ActionDisabledBackground = "#E0E0E04d",
+        TextPrimary = "#2A3132",        // Dark charcoal for primary text
+        TextSecondary = "#546E7A",
+        TextDisabled = "#9E9E9E",
+        Divider = "#E0E0E0",
+        DividerLight = "#F5F5F5",
+        GrayDefault = "#9E9E9E",
+        GrayLight = "#E0E0E0",
+        GrayLighter = "#F5F5F5",
+        GrayDark = "#616161",
+        GrayDarker = "#424242",
+        Info = "#90AFC5",               // Sky blue for info
+        Success = "#4CAF50",
+        Warning = "#FF9800",
+        Error = "#F44336",
+        Dark = "#2A3132",               // Dark charcoal
+        HoverOpacity = 0.04,
+        RippleOpacity = 0.12,
+        LinesDefault = "#E0E0E0",
+        LinesInputs = "#BDBDBD",
+        TableLines = "#E0E0E0",
+        TableStriped = "rgba(0,0,0,0.02)",
+        TableHover = "rgba(0,0,0,0.04)",
+        OverlayLight = "#FFFFFF80",
+        OverlayDark = "#21212180",
+    };
+
+    private readonly PaletteDark _darkPalette = new()
+    {
+        Primary = "#90AFC5",            // Sky blue as primary
+        PrimaryDarken = "#7395AD",       // Darker sky blue
+        PrimaryLighten = "#A8C3D8",     // Lighter sky blue
+        Secondary = "#763626",          // Deep rust as secondary
+        SecondaryDarken = "#5A2A1F",    // Darker rust
+        SecondaryLighten = "#9B4835",   // Lighter rust
+        Tertiary = "#90AFC5",           // Sky blue as tertiary in dark mode
+        Black = "#000000",
+        White = "#FFFFFF",
+        Background = "#1A1D1E",         // Very dark background
+        BackgroundGray = "#141617",     // Even darker gray
+        Surface = "#2A3132",            // Dark charcoal for surfaces
+        AppbarText = "#E0E0E0",
+        AppbarBackground = "rgba(42,49,50,0.95)", // Dark charcoal with transparency
+        DrawerBackground = "#2A3132",   // Dark charcoal for drawer
+        DrawerText = "#E0E0E0",
+        DrawerIcon = "#90AFC5",         // Sky blue for drawer icons
+        ActionDefault = "#90AFC5",      // Sky blue for default actions
+        ActionDisabled = "#4A4A4A4d",
+        ActionDisabledBackground = "#2A31324d",
+        TextPrimary = "#E8E8E8",        // Light text for dark mode
+        TextSecondary = "#B0B0B0",
+        TextDisabled = "#666666",
+        Divider = "#3A4142",            // Slightly lighter than dark charcoal
+        DividerLight = "#4A5152",
+        GrayDefault = "#9E9E9E",
+        GrayLight = "#3A4142",
+        GrayLighter = "#2A3132",
+        GrayDark = "#1A1D1E",
+        GrayDarker = "#141617",
+        Info = "#90AFC5",               // Sky blue for info
+        Success = "#66BB6A",
+        Warning = "#FFA726",
+        Error = "#EF5350",
+        Dark = "#2A3132",               // Dark charcoal
+        HoverOpacity = 0.08,
+        RippleOpacity = 0.16,
+        LinesDefault = "#3A4142",
+        LinesInputs = "#4A5152",
+        TableLines = "#3A4142",
+        TableStriped = "rgba(255,255,255,0.02)",
+        TableHover = "rgba(255,255,255,0.04)",
+        OverlayLight = "#2A313280",     // Dark charcoal overlay
+        OverlayDark = "#00000080",
+    };
+
+    public string DarkLightModeButtonIcon => _isDarkMode switch
+    {
+        true => Icons.Material.Rounded.LightMode,
+        false => Icons.Material.Outlined.DarkMode,
+    };
+}

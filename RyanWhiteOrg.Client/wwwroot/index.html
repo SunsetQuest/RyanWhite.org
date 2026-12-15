@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ryan White - AI Innovation &amp; Systems Programming</title>
+    <meta name="description" content="Ryan Scott White's projects in AI, GPU computing, math and systems programming: the GCN Assembler for AMD GPUs, CudaPAD, Newton Plus fast square root, BigFloat and more." />
+    <base href="/" />
+    <script>
+        // When viewed at https://sunsetquest.github.io/RyanWhite.org/ (before the custom domain is live),
+        // serve everything from the repository sub-path instead of the site root.
+        (function () {
+            var m = location.pathname.match(/^\/RyanWhite\.org\//i);
+            if (location.hostname.endsWith("github.io") && m) {
+                document.querySelector("base").setAttribute("href", m[0]);
+            }
+        })();
+    </script>
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Ryan White - AI Innovation &amp; Systems Programming" />
+    <meta property="og:description" content="Projects in AI, GPU computing, math and systems programming by Ryan Scott White." />
+    <meta property="og:site_name" content="RyanWhite.org" />
+
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&display=swap" rel="stylesheet" />
+    <!-- Increment the version parameter whenever MudBlazor is updated to avoid stale caches -->
+    <link href="_content/MudBlazor/MudBlazor.min.css?v=8" rel="stylesheet" />
+
+    <style>
+        html, body { margin: 0; background: #1A1D1E; color: #E8E8E8; }
+
+        #blazor-error-ui {
+            background: #FFF3CD; color: #2A3132;
+            bottom: 0; left: 0; width: 100%;
+            box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
+            display: none; padding: 0.6rem 1.25rem 0.7rem 1.25rem;
+            position: fixed; z-index: 2000; box-sizing: border-box;
+        }
+        #blazor-error-ui .dismiss { cursor: pointer; position: absolute; right: 0.75rem; top: 0.5rem; }
+
+        .boot-fallback {
+            max-width: 800px; margin: 0 auto; padding: 2rem 1.5rem 6rem;
+            font-family: Roboto, -apple-system, "Segoe UI", Arial, sans-serif; line-height: 1.6;
+        }
+        .boot-fallback a { color: #90AFC5; }
+        .boot-fallback h1 { color: #E8E8E8; }
+
+        .loading-progress {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 6rem; height: 6rem; display: block;
+        }
+        .loading-progress circle {
+            fill: none; stroke: #3A4142; stroke-width: 0.5rem;
+            transform-origin: 50% 50%; transform: rotate(-90deg);
+        }
+        .loading-progress circle:last-child {
+            stroke: #90AFC5;
+            stroke-dasharray: calc(3.141 * var(--blazor-load-percentage, 0%) * 0.8), 500%;
+            transition: stroke-dasharray 0.05s ease-in-out;
+        }
+        /* Keep the crawler text out of sight while the app boots for real visitors */
+        .js .boot-fallback { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+    </style>
+    <script>document.documentElement.className += " js";</script>
+</head>
+
+<body>
+    <div id="app">
+        <!-- Plain-HTML summary for search engines and no-JavaScript visitors. Blazor replaces it on load. -->
+        <div class="boot-fallback">
+            <h1>Ryan Scott White</h1>
+            <p>AI &bull; GPU &bull; Math &bull; Tools. Code and tools at the intersection of artificial intelligence,
+               GPU computing, and systems programming.</p>
+            <h2>Projects</h2>
+            <ul>
+                <li><a href="AssemblerForAmdGcn">GCN Assembler for AMD GPUs</a></li>
+                <li><a href="CudaPAD">CudaPAD - CUDA PTX/SASS assembly viewer</a></li>
+                <li><a href="NewtonPlusFastSquareRoot">Newton Plus - a fast big-number square root</a></li>
+                <li><a href="OutlookDuplicateEmail">Duplicate Email Finder/Remover for Outlook</a></li>
+                <li><a href="https://bigfloat.org/">BigFloat</a> and <a href="https://bigcalculator.org/">BigCalculator</a></li>
+            </ul>
+            <p><a href="contact">Contact</a> &middot; <a href="https://github.com/SunsetQuest">GitHub</a></p>
+            <noscript><p>This site needs JavaScript and WebAssembly. Please enable JavaScript in your browser.</p></noscript>
+        </div>
+        <svg class="loading-progress" aria-label="Loading">
+            <circle r="40%" cx="50%" cy="50%" />
+            <circle r="40%" cx="50%" cy="50%" />
+        </svg>
+    </div>
+
+    <script src="_framework/blazor.webassembly.js"></script>
+    <script src="_content/MudBlazor/MudBlazor.min.js?v=8"></script>
+</body>
+
+</html>

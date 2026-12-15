@@ -1,0 +1,202 @@
+﻿@using Microsoft.AspNetCore.Components.Routing
+
+<MudNavMenu Class="custom-nav-menu">
+    @* Main Navigation Items *@
+    <MudNavLink Href=""
+                Match="NavLinkMatch.All"
+                Icon="@Icons.Material.Filled.Home"
+                Class="nav-link-custom">
+        Home
+    </MudNavLink>
+
+    <MudDivider Class="my-2" />
+
+    <MudNavGroup Title="Projects" Icon="@Icons.Material.Filled.Code" Expanded="true">
+        <MudNavLink Href="AssemblerForAmdGcn"
+                    Match="NavLinkMatch.Prefix"
+                    Icon="@Icons.Material.Filled.Memory"
+                    Class="nav-link-custom">
+            Assembler For AMD's GCN
+        </MudNavLink>
+
+        <MudNavLink Href="CudaPAD"
+                    Match="NavLinkMatch.Prefix"
+                    Icon="@Icons.Material.Filled.DeveloperBoard"
+                    Class="nav-link-custom">
+            CudaPAD
+        </MudNavLink>
+
+        <MudNavLink Href="NewtonPlusFastSquareRoot"
+                    Match="NavLinkMatch.Prefix"
+                    Icon="@Icons.Material.Filled.Functions"
+                    Class="nav-link-custom">
+            Newton+ Fast Square Root
+        </MudNavLink>
+
+        <MudNavLink Href="OutlookDuplicateEmail"
+                    Match="NavLinkMatch.Prefix"
+                    Icon="@Icons.Material.Filled.Email"
+                    Class="nav-link-custom">
+            Outlook Duplicate Email
+        </MudNavLink>
+    </MudNavGroup>
+
+    <MudDivider Class="my-2" />
+
+    <MudNavGroup Title="Information" Icon="@Icons.Material.Filled.Info" Expanded="false">
+        <MudNavLink Href="Contact"
+                    Match="NavLinkMatch.Prefix"
+                    Icon="@Icons.Material.Filled.ContactMail"
+                    Class="nav-link-custom">
+            Contact
+        </MudNavLink>
+
+        <MudNavLink Href="Places"
+                    Match="NavLinkMatch.Prefix"
+                    Icon="@Icons.Material.Filled.Place"
+                    Class="nav-link-custom">
+            Places
+        </MudNavLink>
+
+        <MudNavLink Href="Privacy-Terms"
+                    Match="NavLinkMatch.Prefix"
+                    Icon="@Icons.Material.Filled.Shield"
+                    Class="nav-link-custom">
+            Privacy & Terms
+        </MudNavLink>
+    </MudNavGroup>
+
+    <MudDivider Class="my-2" />
+
+    @* External Links Section *@
+    <MudNavGroup Title="External Links" Icon="@Icons.Material.Filled.Link" Expanded="false">
+        <MudNavLink Href="https://github.com/SunsetQuest"
+                    Target="_blank"
+                    Icon="@Icons.Custom.Brands.GitHub"
+                    Class="nav-link-custom">
+            GitHub Profile
+            <MudIcon Icon="@Icons.Material.Filled.OpenInNew" Size="Size.Small" Class="ml-1" />
+        </MudNavLink>
+
+        <MudNavLink Href="https://www.codeproject.com/Members/Ryan-Scott-White"
+                    Target="_blank"
+                    Icon="@Icons.Material.Filled.Article"
+                    Class="nav-link-custom">
+            CodeProject Articles
+            <MudIcon Icon="@Icons.Material.Filled.OpenInNew" Size="Size.Small" Class="ml-1" />
+        </MudNavLink>
+
+        <MudNavLink Href="https://bigfloat.org/"
+                    Target="_blank"
+                    Icon="@Icons.Material.Filled.Science"
+                    Class="nav-link-custom">
+            BigFloat
+            <MudIcon Icon="@Icons.Material.Filled.OpenInNew" Size="Size.Small" Class="ml-1" />
+        </MudNavLink>
+
+        <MudNavLink Href="https://bigcalculator.org/"
+                    Target="_blank"
+                    Icon="@Icons.Material.Filled.Calculate"
+                    Class="nav-link-custom">
+            Big Calculator
+            <MudIcon Icon="@Icons.Material.Filled.OpenInNew" Size="Size.Small" Class="ml-1" />
+        </MudNavLink>
+    </MudNavGroup>
+</MudNavMenu>
+
+<style>
+    /* Custom Navigation Styles */
+    .custom-nav-menu {
+        padding-top: 8px;
+        padding-bottom: 80px; /* Space for footer */
+    }
+
+    /* Nav Link Hover Effects */
+    .nav-link-custom {
+        transition: all 0.2s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .nav-link-custom::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 3px;
+            background: #90AFC5;
+            transform: translateX(-100%);
+            transition: transform 0.2s ease;
+        }
+
+        .nav-link-custom:hover::before {
+            transform: translateX(0);
+        }
+
+    /* Active Link Styles */
+    .mud-nav-link.active {
+        background: rgba(144, 175, 197, 0.15) !important;
+        font-weight: 600;
+    }
+
+        .mud-nav-link.active::before {
+            transform: translateX(0) !important;
+        }
+
+    /* Nav Group Header Styles */
+    .mud-nav-group-header {
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.5px;
+        opacity: 0.8;
+        padding-left: 16px !important;
+    }
+
+    /* Icon Styles */
+    .mud-nav-link .mud-nav-link-icon {
+        transition: transform 0.2s ease;
+    }
+
+    .mud-nav-link:hover .mud-nav-link-icon {
+        transform: scale(1.1);
+    }
+
+    /* External Link Indicator */
+    .mud-nav-link[target="_blank"] {
+        opacity: 0.9;
+    }
+
+        .mud-nav-link[target="_blank"]:hover {
+            opacity: 1;
+        }
+
+    /* Divider Styles */
+    .mud-divider {
+        opacity: 0.3;
+        margin-left: 16px !important;
+        margin-right: 16px !important;
+    }
+
+    /* Dark Mode Adjustments */
+    .mud-theme-dark .nav-link-custom:hover {
+        background: rgba(144, 175, 197, 0.1);
+    }
+
+    .mud-theme-light .nav-link-custom:hover {
+        background: rgba(144, 175, 197, 0.08);
+    }
+
+    /* Responsive Adjustments */
+    @@media (max-width: 768px) {
+        .custom-nav-menu {
+            padding-bottom: 60px;
+        }
+    }
+</style>
+
+@code {
+    // Any navigation-specific logic can go here
+    // For example, tracking active page, analytics, etc.
+}

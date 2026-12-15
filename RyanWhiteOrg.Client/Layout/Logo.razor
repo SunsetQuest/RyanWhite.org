@@ -1,0 +1,340 @@
+﻿@* Components/Logo.razor *@
+<div class="logo-svg-container"
+     @onclick="HandleClick" @onkeydown="HandleKeyDown"
+     tabindex="0" role="button" aria-label="RyanWhite.org logo">
+    <svg class="logo-svg"
+         viewBox="0 0 280 48"
+         xmlns="http://www.w3.org/2000/svg" role="img"
+         aria-labelledby="logoTitle logoDesc">
+        <title id="logoTitle">RyanWhite.org GPU Automation</title>
+        <desc id="logoDesc">Stylized graphics card with meshing gears and circuit traces</desc>
+
+        <defs>
+            <!-- Color system -->
+            <linearGradient id="skyBlueGradient-@_uid" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#90AFC5" />
+                <stop offset="100%" stop-color="#7395AD" />
+            </linearGradient>
+            <linearGradient id="rustGradient-@_uid" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#763626" stop-opacity="0.95" />
+                <stop offset="100%" stop-color="#9B4835" stop-opacity="0.95" />
+            </linearGradient>
+            <linearGradient id="cardGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#0F1A22" />
+                <stop offset="100%" stop-color="#0B1217" />
+            </linearGradient>
+
+            <!-- Subtle shadow (GPU) -->
+            <filter id="softShadow" x="-30%" y="-30%" width="160%" height="160%">
+                <feDropShadow dx="0" dy="1.2" stdDeviation="1.2" flood-opacity="0.25" />
+            </filter>
+
+            @* Glow filter for text *@
+            <filter id="textGlow-@_uid">
+                <feGaussianBlur stdDeviation="3" result="coloredBlur" />
+                <feMerge>
+                    <feMergeNode in="coloredBlur" />
+                    <feMergeNode in="SourceGraphic" />
+                </feMerge>
+            </filter>
+
+            <!-- gear symbol -->
+            <g id="gear8-@_uid">
+                <polygon points="
+      13.5,0.0 8.78,3.64 9.55,9.55 3.64,8.78 0.0,13.5 -3.64,8.78
+      -9.55,9.55 -8.78,3.64 -13.5,0.0 -8.78,-3.64 -9.55,-9.55
+      -3.64,-8.78 -0.0,-13.5 3.64,-8.78 9.55,-9.55 8.78,-3.64"
+                         fill="currentColor" />
+                <circle r="7" fill="#0B1217" />
+                <circle r="8" fill="currentColor" />
+            </g>
+
+        </defs>
+
+        <!-- GPU Card -->
+        <g transform="translate(5,6)" class="gpu" filter="url(#softShadow)">
+            <!-- board -->
+            <rect x="0" y="0" width="84" height="36" rx="4" fill="url(#cardGradient)" stroke="#1E2A33" stroke-width="1" />
+            <!-- I/O bracket -->
+            <rect x="-6" y="2" width="6" height="32" rx="1.5" fill="#1B232B" />
+            <circle cx="-3" cy="10" r="0.8" fill="#394954" />
+            <circle cx="-3" cy="18" r="0.8" fill="#394954" />
+            <circle cx="-3" cy="26" r="0.8" fill="#394954" />
+
+            <!-- PCIe fingers -->
+            <g transform="translate(16,34)">
+                <rect x="0" y="0" width="26" height="2" fill="#C9A76A" />
+                <rect x="28" y="0" width="10" height="2" fill="#C9A76A" />
+                <rect x="-2" y="-1" width="2" height="3" fill="#2F3A43" />
+                <rect x="26" y="-1" width="2" height="3" fill="#2F3A43" />
+            </g>
+
+            <!-- fan shroud -->
+            <rect x="8" y="6" width="68" height="24" rx="3" fill="#0E171D" stroke="#263540" stroke-width="0.8" />
+
+            <!-- fan + blades -->
+            <g transform="translate(26,18)">
+                <circle r="10.5" fill="#0C1419" stroke="#32424E" stroke-width="0.8" />
+                <g class="fan">
+                    <path d="M0,-9 L2,-2 L-2,-2 Z" fill="#6B8393" opacity="0.9" />
+                    <path d="M9,0 L2,2 L2,-2 Z" fill="#6B8393" opacity="0.9" transform="rotate(60)" />
+                    <path d="M0,9 L-2,2 L2,2 Z" fill="#6B8393" opacity="0.9" transform="rotate(120)" />
+                    <path d="M-9,0 L-2,-2 L-2,2 Z" fill="#6B8393" opacity="0.9" transform="rotate(180)" />
+                    <path d="M0,-9 L2,-2 L-2,-2 Z" fill="#6B8393" opacity="0.9" transform="rotate(240)" />
+                    <path d="M9,0 L2,2 L2,-2 Z" fill="#6B8393" opacity="0.9" transform="rotate(300)" />
+                </g>
+                <circle r="2.4" fill="#9B4835" />
+            </g>
+
+            <!-- automation: meshing gears -->
+            <g transform="translate(60,18)">
+                <g class="gears" fill="#90AFC5">
+                    <g transform="scale(0.72)">
+                        <g class="gear gear-big"><use href="#gear8-@_uid" /></g>
+                    </g>
+                    <g transform="translate(11,9) scale(0.52)">
+                        <g class="gear gear-small"><use href="#gear8-@_uid" /></g>
+                    </g>
+                </g>
+            </g>
+
+            <!-- top copper traces -->
+            <g class="traces" stroke="#6C92A7" stroke-width="0.8" stroke-linecap="round" fill="none" opacity="0.8">
+                <path d="M12 9 C 18 9, 22 12, 28 12" />
+                <path d="M12 14 C 22 14, 30 16, 38 16" />
+                <path d="M12 19 C 22 19, 32 20, 45 20" />
+                <circle cx="12" cy="9" r="1.2" fill="#6C92A7" />
+                <circle cx="12" cy="14" r="1.2" fill="#6C92A7" />
+                <circle cx="12" cy="19" r="1.2" fill="#6C92A7" />
+            </g>
+        </g>
+
+        @* Text - using different text elements for different breakpoints *@
+        <g class="logo-text" transform="translate(100, 30)">
+            <!-- (does work) <text class="logo-main-text" font-family="'Courier New', monospace">RyanWhite</text> -->
+            <text class="logo-main-text" font-family="'Courier New', monospace" font-size="24" font-weight="700" fill="url(#skyBlueGradient-@_uid)" filter="url(#textGlow-@_uid)">RyanWhite</text>
+            <!-- (does work) <text x="130" class="logo-text-org" font-family="'Courier New', monospace">.org</text> -->
+            <text x="130" class="logo-text-org" font-family="'Courier New', monospace" font-size="20" font-weight="600" fill="url(#rustGradient-@_uid)">.org</text>
+        </g>
+
+    </svg>
+</div>
+
+<style>
+
+    /* Container interactions */
+    .logo-svg-container {
+        display: inline-flex;
+        align-items: center;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        transition: transform 180ms ease;
+    }
+
+        .logo-svg-container:hover {
+            transform: translateY(-1px);
+        }
+
+    /* Default: show desktop text */
+    .logo-text-desktop {
+        display: block;
+    }
+
+    .logo-text-mobile {
+        display: none;
+    }
+
+    .logo-text-compact {
+        display: none;
+    }
+
+    /* Motion safety */
+    @@media (prefers-reduced-motion: reduce) {
+        .logo-svg-container
+
+    {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .logo-svg .traces {
+        animation: none !important;
+    }
+
+    }
+
+    /* Text hover effects */
+    .logo-main-text {
+        font-weight: 700;
+        font-size: clamp(14px, 6vw, 24px);
+        fill: url(#skyBlueGradient- @_uid );
+        filter: url(#textGlow- @_uid );
+    }
+
+    .logo-text-org {
+        font-weight: 600;
+        font-size: clamp(12px, 5vw, 20px);
+        fill: url(#rustGradient- @_uid );
+    }
+
+
+    /* stable pivot */
+    .logo-svg .gear,
+    .logo-svg .fan {
+        transform-box: fill-box;
+        transform-origin: center;
+        will-change: transform;
+    }
+
+
+    /* hover animations */
+    .logo-svg .gear-big {
+        animation: rotCW 3.2s linear infinite;
+    }
+
+    .logo-svg .gear-small {
+        animation: rotCCW 2.3s linear infinite;
+    }
+
+    .logo-svg:hover .fan {
+        animation: spin 1.1s ease-in-out;
+    }
+
+    .logo-svg:hover .gear, .logo-svg:hover .fan {
+        will-change: transform;
+    }
+
+    /* keyframes */
+    @@keyframes rotCW {
+        from
+
+    {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+
+    }
+
+    @@keyframes rotCCW {
+        from
+
+    {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(-360deg);
+    }
+
+    }
+
+    @@keyframes spin {
+        from
+
+    {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+
+    }
+
+    /* Subtle trace pulsing */
+    .traces {
+        animation: pulse 2.2s ease-in-out infinite alternate;
+    }
+
+    @@keyframes pulse {
+        from
+
+    {
+        opacity: 0.55;
+    }
+
+    to {
+        opacity: 0.9;
+    }
+
+    }
+
+    /* Theme tuning */
+    .mud-theme-dark .logo-svg {
+        filter: brightness(1.05);
+    }
+
+    .mud-theme-light .logo-svg {
+        filter: brightness(0.98);
+    }
+
+    /* Responsive - maintain aspect ratio, swap text versions */
+
+    @@media (max-width: 600px) {
+        .logo-svg
+
+    {
+        width: 240px;
+        height: auto;
+    }
+
+    .logo-text-desktop {
+        display: none;
+    }
+
+    .logo-text-mobile {
+        display: block;
+    }
+
+    }
+
+    @@media (max-width: 400px) {
+        .logo-svg
+
+    {
+        width: 200px;
+        height: auto;
+    }
+
+    .logo-text-mobile {
+        display: none;
+    }
+
+    .logo-text-compact {
+        display: block;
+    }
+
+    }
+
+    /* Only hide text on very constrained screens */
+    .logo-svg {
+        width: 280px;
+        height: auto;
+    }
+
+    @@media (prefers-reduced-motion: reduce) {
+        .logo-svg .traces, .logo-svg .gear-big, .logo-svg .gear-small, .logo-svg .fan
+
+    {
+        animation: none !important;
+    }
+
+    }
+
+    .logo-svg .gear use {
+        stroke: #32424E;
+        stroke-width: 1;
+        stroke-linejoin: round;
+    }
+
+</style>
+
+@code {
+    private readonly string _uid = Guid.NewGuid().ToString("N");
+    [Parameter] public EventCallback OnClick { get; set; }
+    private async Task HandleClick() { if (OnClick.HasDelegate) await OnClick.InvokeAsync(); }
+    private async Task HandleKeyDown(KeyboardEventArgs e) { if (e.Key is "Enter" or " ") await HandleClick(); }
+}

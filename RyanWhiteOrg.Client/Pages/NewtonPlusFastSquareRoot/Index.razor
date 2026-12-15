@@ -1,0 +1,668 @@
+﻿@page "/NewtonPlusFastSquareRoot"
+
+<PageTitle>Newton Plus: An Efficient Big Number Square Root Function</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="mt-4">
+    <MudText Typo="Typo.h3" GutterBottom="true">NewtonPlus - A Fast Big Number Square Root Function</MudText>
+    <MudText Class="mb-6" Typo="Typo.subtitle1">A fast, possibly the fastest, square root function for Big Integers and Floats in C# and Java.</MudText>
+
+    <MudPaper Class="pa-4 mb-8" Elevation="2">
+        <MudText Typo="Typo.body1" GutterBottom="true">
+            A Fast square root function for Big Integers and floats. The algorithm uses a variety of new and existing ideas to calculate the square root with greater efficiency and better performance than other algorithms. The performance of this function only starts to stand out for numbers above 2<sup>52</sup>. It is presented in both Java and C# versions.
+        </MudText>
+    </MudPaper>
+
+    <MudPaper Class="pa-4 mb-4" Elevation="1">
+        <MudText Typo="Typo.h6" GutterBottom="true">Resources</MudText>
+        <MudList T="string" Dense="true">
+            <MudListItem>
+                <MudLink Href="https://www.codeproject.com/Articles/5321399/NewtonPlus-A-Fast-Big-Number-Square-Root-Function" Target="_blank" Color="Color.Primary">
+                    View on CodeProject
+                </MudLink>
+            </MudListItem>
+            <MudListItem>
+                <MudLink Href="https://www.codeproject.com/KB/Articles/5321399/Download_Newton_Plus_Fast_Square_Root.zip" Target="_blank" Color="Color.Primary">
+                    Download Zip file from CodeProject
+                </MudLink>
+            </MudListItem>
+            <MudListItem>
+                <MudLink Href="https://github.com/SunsetQuest/NewtonPlus-Fast-BigInteger-and-BigFloat-Square-Root" Target="_blank" Color="Color.Primary">
+                    Source Code on GitHub
+                </MudLink>
+            </MudListItem>
+        </MudList>
+    </MudPaper>
+
+    <MudAlert Severity="Severity.Info" Class="mb-6">
+        <MudText Typo="Typo.h6" GutterBottom="true"><strong>February 2025 Update:</strong> Performance Enhancements for Large-Number Square Root Calculations</MudText>
+        <MudText Typo="Typo.body2" GutterBottom="true">
+            We're pleased to announce an enhanced version of our square root implementation called <strong>SunsetQuestSqrt</strong>, designed specifically for improved performance with extremely large numbers.
+        </MudText>
+        
+        <MudText Typo="Typo.h6" GutterBottom="true" Class="mt-4">Performance Comparison</MudText>
+        <MudSimpleTable Dense="true" Hover="true" Class="mb-4">
+            <thead>
+                <tr>
+                    <th>Function</th>
+                    <th>Recommended Use Case</th>
+                    <th>Performance Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        <MudLink Href="https://github.com/SunsetQuest/NewtonPlus-Fast-BigInteger-and-BigFloat-Square-Root/blob/499778b3b53dcf8ecd0f3bb8dc901916c55375a4/BigIntegerSquareRoot.cs#L18" Target="_blank" Color="Color.Primary">
+                            SunsetQuestSqrt
+                        </MudLink>
+                    </td>
+                    <td>Optimized for very large integers (>32,000 bits)</td>
+                    <td>Utilizes inverse square root pre-calculation</td>
+                </tr>
+                <tr>
+                    <td>
+                        <MudLink Href="https://github.com/SunsetQuest/NewtonPlus-Fast-BigInteger-and-BigFloat-Square-Root/blob/499778b3b53dcf8ecd0f3bb8dc901916c55375a4/BigIntegerSquareRoot.cs#L235C30-L235C44" Target="_blank" Color="Color.Primary">
+                            NewtonPlusSqrt
+                        </MudLink>
+                    </td>
+                    <td>Recommended for integers less then 32,000 bits</td>
+                    <td>Maintains optimal performance for standard use cases</td>
+                </tr>
+            </tbody>
+        </MudSimpleTable>
+
+        <MudText Typo="Typo.h6" GutterBottom="true">Performance Improvements</MudText>
+        <MudText Typo="Typo.body2" GutterBottom="true">The new implementation delivers significant speed improvements for large numbers:</MudText>
+        <MudList T="string" Dense="true" Class="mb-4">
+            <MudListItem><strong>1.5x faster</strong> for 64K-bit integers (approximately 1e29000)</MudListItem>
+            <MudListItem><strong>2x faster</strong> for 128K-bit integers (approximately 1e38500)</MudListItem>
+            <MudListItem><strong>6x faster</strong> for 2M-bit integers (approximately 1e616000)</MudListItem>
+        </MudList>
+
+        <MudText Typo="Typo.h6" GutterBottom="true">Implementation Approach</MudText>
+        <MudText Typo="Typo.body2" GutterBottom="true">
+            This optimization stems from a valuable community contribution by "Member 14929321" (March 21, 2022), who proposed computing the inverse square root to avoid division operations:
+        </MudText>
+        <MudPaper Class="pa-3 mb-2" Style="background-color: #f8f9fa; border-left: 4px solid #007bff;">
+            <MudText Typo="Typo.body2" Style="font-style: italic;">
+                "You can speed up your square root calculation by not using divisions. You should start by computing the inverse square root. So if y = sqrt(x) and z = 1/sqrt(x), you use Newton approximation for the latter:<br />
+                z<sub>n+1</sub> = z<sub>n</sub> (3 - x z<sub>n</sub><sup>2</sup>) / 2<br />
+                Only three multiplications and a fast division by 2 is needed per iteration. After you found the inverse square root, you can compute the square root as: sqrt(x) = x / sqrt(x)<br />
+                So you can do it without divisions: y = x z"
+            </MudText>
+        </MudPaper>
+    </MudAlert>
+
+    <MudGrid Spacing="4">
+        <MudItem Xs="12" Md="4">
+            <MudPaper Class="pa-4" Elevation="1">
+                <MudText Typo="Typo.h6" GutterBottom="true">Contents</MudText>
+                <MudList T="string" Dense="true" Class="pl-2">
+                    <MudListItem>
+                        <MudLink Href="#introduction" Color="Color.Primary"><strong>Introduction</strong></MudLink>
+                    </MudListItem>
+                    <MudListItem>
+                        <MudLink Href="#cs-version" Color="Color.Primary"><strong>C# Version</strong></MudLink>
+                        <MudList T="string" Dense="true" Class="pl-4">
+                            <MudListItem><MudLink Href="#benchmarks" Color="Color.Primary">Performance Benchmarks</MudLink></MudListItem>
+                            <MudListItem><MudLink Href="#cs-code" Color="Color.Primary">The Code (C# version)</MudLink></MudListItem>
+                            <MudListItem><MudLink Href="#floating-point-version" Color="Color.Primary">Floating Point Version / Adapter</MudLink></MudListItem>
+                            <MudListItem><MudLink Href="#round-to-nearest" Color="Color.Primary">Round-to-Nearest Integer Version / Adapter</MudLink></MudListItem>
+                            <MudListItem><MudLink Href="#verification" Color="Color.Primary">Testing</MudLink></MudListItem>
+                        </MudList>
+                    </MudListItem>
+                    <MudListItem>
+                        <MudLink Href="#java-version" Color="Color.Primary"><strong>Java Version</strong></MudLink>
+                        <MudList T="string" Dense="true" Class="pl-4">
+                            <MudListItem><MudLink Href="#java-performance" Color="Color.Primary">Performance Chart</MudLink></MudListItem>
+                            <MudListItem><MudLink Href="#java-code" Color="Color.Primary">The Code (Java version)</MudLink></MudListItem>
+                        </MudList>
+                    </MudListItem>
+                    <MudListItem>
+                        <MudLink Href="#worlds-fastest" Color="Color.Primary"><strong>World's Fastest Square Root for Big Numbers?</strong></MudLink>
+                    </MudListItem>
+                    <MudListItem>
+                        <MudLink Href="#optimizations" Color="Color.Primary"><strong>Optimizations</strong></MudLink>
+                    </MudListItem>
+                    <MudListItem>
+                        <MudLink Href="#further-ideas" Color="Color.Primary"><strong>Further Optimization Ideas</strong></MudLink>
+                    </MudListItem>
+                    <MudListItem>
+                        <MudLink Href="#history" Color="Color.Primary"><strong>How Did This Function Come About?</strong></MudLink>
+                    </MudListItem>
+                </MudList>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem Xs="12" Md="8">
+            <div id="introduction">
+                <MudText Typo="Typo.h4" GutterBottom="true" Color="Color.Primary">Introduction</MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    Below is a fast square root function for big integers and floats. The algorithm uses a variety of new and existing ideas to calculate the square root with greater efficiency and better performance than other algorithms. The performance of this function only starts to stand out for numbers above 5 × 10<sup>14</sup> (or 2<sup>52</sup>).
+                </MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    The algorithm consists of a core integer square root function and a wrapper for BigFloats.
+                </MudText>
+                <MudList T="string" Dense="true" Class="mb-4">
+                    <MudListItem><strong>Integer version</strong> - This function rounds down to the nearest integer (floor).</MudListItem>
+                    <MudListItem><strong>BigFloats / Real number wrapper</strong> – An adapter for the Integer version that adds floating point and optional precision.</MudListItem>
+                </MudList>
+                <MudText Typo="Typo.body1" Class="mb-6">
+                    The integer square root function has been extensively tested with various test types and benchmarks.
+                </MudText>
+            </div>
+
+            <div id="cs-version">
+                <MudText Typo="Typo.h4" GutterBottom="true" Color="Color.Primary">C# Version</MudText>
+
+                <div id="benchmarks">
+                    <MudText Typo="Typo.h5" GutterBottom="true">Performance Benchmarks</MudText>
+                    <MudText Typo="Typo.body1" Class="mb-4">
+                        Benchmarks have been done on this algorithm throughout its development. The benchmarks were first to compare against others and later to compare against my own versions. Since there is such a wide range in performance, log scale charts are used for comparisons. Please note that small differences equate to large performance differences. Some Big-O examples have been added as color bands for X<sup>3</sup>, X<sup>2</sup> × Log(X), and X<sup>2</sup>. These bands all converge at 0,0, but the bottom of the chart has been removed for better visibility.
+                    </MudText>
+
+                    <MudPaper Class="pa-4 text-center mb-4" Elevation="1">
+                        <img src="images/NewtonPlusFastSquareRoot/NewtonPlusFastSqrt1Chart.png" 
+                             alt="A chart showing the performance of the Newton Plus Function as compared to other functions" 
+                             style="max-width: 100%; height: auto;" />
+                    </MudPaper>
+
+                    <MudText Typo="Typo.body1" Class="mb-2">
+                        For the functions tested, there seemed to be four classes of performance. The time examples are from my test workstation and will vary slightly with different hardware.
+                    </MudText>
+                    <MudList T="string" Dense="true" Class="mb-6">
+                        <MudListItem><strong>Big O(c<sup>n</sup>)</strong> – These take the longest to run for large numbers. A 40,000-digit binary number would translate to around 1e6000 years. These are not shown in the above chart.</MudListItem>
+                        <MudListItem><strong>Big O(n<sup>3</sup>)</strong> – These are much faster than the O(c<sup>n</sup>) algorithms. A 40,000-digit binary number would translate to 500 seconds.</MudListItem>
+                        <MudListItem><strong>Big O(n<sup>2</sup> × log(n))</strong> – These are the much faster and more thought-out algorithms. A 40,000-digit binary takes around just 230ms.</MudListItem>
+                        <MudListItem><strong>Big O(n<sup>2</sup>)</strong> – This project is consistent with this band or maybe even slightly faster. A 40,000-digit binary number takes around 8ms.</MudListItem>
+                    </MudList>
+                </div>
+
+                <div id="cs-code">
+                    <MudText Typo="Typo.h5" GutterBottom="true">The Code (C# Version)</MudText>
+                    <MudText Typo="Typo.body1" Class="mb-4">Just show me the code, will you?</MudText>
+
+                    <MudPaper Class="pa-4 mb-6" Elevation="1" Style="background: var(--mud-palette-background-gray); border: 1px solid var(--mud-palette-lines-default);">
+                        <pre style="overflow-x: auto; font-family: 'Courier New', monospace; font-size: 0.875rem; line-height: 1.4; margin: 0; color: var(--mud-palette-text-primary);"><code><span style="color: #0000ff;">public</span> <span style="color: #0000ff;">static</span> <span style="color: #2b91af;">BigInteger</span> <span style="color: #74531f;">NewtonPlusSqrt</span>(<span style="color: #2b91af;">BigInteger</span> x)
+{
+  <span style="color: #0000ff;">if</span> (x &lt; <span style="color: #09885a;">144838757784765629</span>)  <span style="color: #008000;">// 1.448e17 = ~1&lt;&lt;57</span>
+  {
+    <span style="color: #0000ff;">uint</span> vInt = (<span style="color: #0000ff;">uint</span>)<span style="color: #2b91af;">Math</span>.Sqrt((<span style="color: #0000ff;">ulong</span>)x);
+    <span style="color: #0000ff;">if</span> ((x &gt;=<span style="color: #09885a;">4503599761588224</span>) &amp;&amp; ((<span style="color: #0000ff;">ulong</span>)vInt * vInt &gt; (<span style="color: #0000ff;">ulong</span>)x)) <span style="color: #008000;">//4.5e15 =~1&lt;&lt;52</span>
+    {
+      vInt--;
+    }
+    <span style="color: #0000ff;">return</span> vInt;
+  }
+  <span style="color: #0000ff;">double</span> xAsDub = (<span style="color: #0000ff;">double</span>)x;
+  <span style="color: #0000ff;">if</span> (xAsDub &lt; <span style="color: #09885a;">8.5e37</span>) <span style="color: #008000;">// 8.5e37 is V²long.max * long.max</span>
+  {
+    <span style="color: #0000ff;">ulong</span> vInt = (<span style="color: #0000ff;">ulong</span>)<span style="color: #2b91af;">Math</span>.Sqrt(xAsDub);
+    <span style="color: #2b91af;">BigInteger</span> v = (vInt + ((<span style="color: #0000ff;">ulong</span>)(x / vInt))) &gt;&gt; <span style="color: #09885a;">1</span>;
+    <span style="color: #0000ff;">return</span> (v * v &lt;= x) ? v : v - <span style="color: #09885a;">1</span>;
+  }
+  <span style="color: #0000ff;">if</span> (xAsDub &lt; <span style="color: #09885a;">4.3322e127</span>)
+  {
+    <span style="color: #2b91af;">BigInteger</span> v = (<span style="color: #2b91af;">BigInteger</span>)<span style="color: #2b91af;">Math</span>.Sqrt(xAsDub);
+    v = (v + (x / v)) &gt;&gt; <span style="color: #09885a;">1</span>;
+    <span style="color: #0000ff;">if</span> (xAsDub &gt; <span style="color: #09885a;">2e63</span>)
+    {
+      v = (v + (x / v)) &gt;&gt; <span style="color: #09885a;">1</span>;
+    }
+    <span style="color: #0000ff;">return</span> (v * v &lt;= x) ? v : v - <span style="color: #09885a;">1</span>;
+  }
+  <span style="color: #0000ff;">int</span> xLen = (<span style="color: #0000ff;">int</span>)x.GetBitLength();
+  <span style="color: #0000ff;">int</span> wantedPrecision = (xLen + <span style="color: #09885a;">1</span>) / <span style="color: #09885a;">2</span>;
+  <span style="color: #0000ff;">int</span> xLenMod = xLen + (xLen &amp; <span style="color: #09885a;">1</span>) + <span style="color: #09885a;">1</span>;
+  <span style="color: #008000;">//////// Do the first Sqrt on hardware ////////</span>
+  <span style="color: #0000ff;">long</span> tempX = (<span style="color: #0000ff;">long</span>)(x &gt;&gt; (xLenMod - <span style="color: #09885a;">63</span>));
+  <span style="color: #0000ff;">double</span> tempSqrt1 = <span style="color: #2b91af;">Math</span>.Sqrt(tempX);
+  <span style="color: #0000ff;">ulong</span> valLong = (<span style="color: #0000ff;">ulong</span>)<span style="color: #2b91af;">BitConverter</span>.DoubleToInt64Bits(tempSqrt1) &amp; <span style="color: #09885a;">0x1fffffffffffffL</span>;
+  <span style="color: #0000ff;">if</span> (valLong == <span style="color: #09885a;">0</span>)
+  {
+    valLong = <span style="color: #09885a;">1UL</span> &lt;&lt; <span style="color: #09885a;">53</span>;
+  }
+  <span style="color: #008000;">////////  Classic Newton Iterations ////////</span>
+  <span style="color: #2b91af;">BigInteger</span> val = ((<span style="color: #2b91af;">BigInteger</span>)valLong &lt;&lt; (<span style="color: #09885a;">53</span> - <span style="color: #09885a;">1</span>)) + (x &gt;&gt; xLenMod - (<span style="color: #09885a;">3</span> * <span style="color: #09885a;">53</span>)) / valLong;
+  <span style="color: #0000ff;">int</span> size = <span style="color: #09885a;">106</span>;
+  <span style="color: #0000ff;">for</span> (; size &lt; <span style="color: #09885a;">256</span>; size &lt;&lt;= <span style="color: #09885a;">1</span>)
+  {
+    val = (val &lt;&lt; (size - <span style="color: #09885a;">1</span>)) + (x &gt;&gt; xLenMod - (<span style="color: #09885a;">3</span> * size)) / val;
+  }
+  <span style="color: #0000ff;">if</span> (xAsDub &gt; <span style="color: #09885a;">4e254</span>) <span style="color: #008000;">// 1 &lt;&lt; 845</span>
+  {
+    <span style="color: #0000ff;">int</span> numOfNewtonSteps = <span style="color: #2b91af;">BitOperations</span>.Log2((<span style="color: #0000ff;">uint</span>)(wantedPrecision / size)) + <span style="color: #09885a;">2</span>;
+    <span style="color: #008000;">//////  Apply Starting Size  ////////</span>
+    <span style="color: #0000ff;">int</span> wantedSize = (wantedPrecision &gt;&gt; numOfNewtonSteps) + <span style="color: #09885a;">2</span>;
+    <span style="color: #0000ff;">int</span> needToShiftBy = size - wantedSize;
+    val &gt;&gt;= needToShiftBy;
+    size = wantedSize;
+    <span style="color: #0000ff;">do</span>
+    {
+      <span style="color: #008000;">////////  Newton Plus Iterations  ////////</span>
+      <span style="color: #0000ff;">int</span> shiftX = xLenMod - (<span style="color: #09885a;">3</span> * size);
+      <span style="color: #2b91af;">BigInteger</span> valSqrd = (val * val) &lt;&lt; (size - <span style="color: #09885a;">1</span>);
+      <span style="color: #2b91af;">BigInteger</span> valSU = (x &gt;&gt; shiftX) - valSqrd;
+      val = (val &lt;&lt; size) + (valSU / val);
+      size *= <span style="color: #09885a;">2</span>;
+    } <span style="color: #0000ff;">while</span> (size &lt; wantedPrecision);
+  }
+  <span style="color: #008000;">/////// There are a few extra digits here, lets save them ///////</span>
+  <span style="color: #0000ff;">int</span> oversidedBy = size - wantedPrecision;
+  <span style="color: #2b91af;">BigInteger</span> saveDroppedDigitsBI = val &amp; ((<span style="color: #2b91af;">BigInteger</span>.One &lt;&lt; oversidedBy) - <span style="color: #09885a;">1</span>);
+  <span style="color: #0000ff;">int</span> downby = (oversidedBy &lt; <span style="color: #09885a;">64</span>) ? (oversidedBy &gt;&gt; <span style="color: #09885a;">2</span>) + <span style="color: #09885a;">1</span> : (oversidedBy - <span style="color: #09885a;">32</span>);
+  <span style="color: #0000ff;">ulong</span> saveDroppedDigits = (<span style="color: #0000ff;">ulong</span>)(saveDroppedDigitsBI &gt;&gt; downby);
+  <span style="color: #008000;">////////  Shrink result to wanted Precision  ////////</span>
+  val &gt;&gt;= oversidedBy;
+  <span style="color: #008000;">////////  Detect a round-ups  ////////</span>
+  <span style="color: #0000ff;">if</span> ((saveDroppedDigits == <span style="color: #09885a;">0</span>) &amp;&amp; (val * val &gt; x))
+  {
+    val--;
+  }
+  <span style="color: #008000;">// //////// Error Detection ////////</span>
+  <span style="color: #008000;">// // I believe the above has no errors but to guarantee the following can be added.</span>
+  <span style="color: #008000;">// // If an error is found, please report it.</span>
+  <span style="color: #008000;">// BigInteger tmp = val * val;</span>
+  <span style="color: #008000;">// if (tmp &gt; x)</span>
+  <span style="color: #008000;">// {</span>
+  <span style="color: #008000;">// throw new Exception("Sqrt function had internal error - value too high");</span>
+  <span style="color: #008000;">// }</span>
+  <span style="color: #008000;">// if ((tmp + 2 * val + 1) &lt;= x)</span>
+  <span style="color: #008000;">// {</span>
+  <span style="color: #008000;">// throw new Exception("Sqrt function had internal error - value too low");</span>
+  <span style="color: #008000;">// }</span>
+  <span style="color: #0000ff;">return</span> val;
+}</code></pre>
+                    </MudPaper>
+                </div>
+
+                <div id="floating-point-version">
+                    <MudText Typo="Typo.h5" GutterBottom="true">Floating Point Version / Adapter</MudText>
+                    <MudText Typo="Typo.body1" Class="mb-4">
+                        With this project, I also wanted to make a <code>BigFloat</code> version for large floating points. To do this, a few <code>BigFloat</code> versions were constructed from scratch. Despite this, all that was needed was a simple wrapper function for the <code>BigInteger</code> version. <code>BigFloat</code> and <code>BigInteger</code> versions are roughly the same. An encapsulating function, shown below, simply adds some spice to the <code>BigInteger</code> version to track the precision and shifts.
+                    </MudText>
+
+                    <MudPaper Class="pa-4 mb-4" Elevation="1" Style="background: var(--mud-palette-background-gray); border: 1px solid var(--mud-palette-lines-default);">
+                        <pre style="overflow-x: auto; font-family: 'Courier New', monospace; font-size: 0.875rem; line-height: 1.4; margin: 0; color: var(--mud-palette-text-primary);"><code>(<span style="color: #2b91af;">BigInteger</span> val, <span style="color: #0000ff;">int</span> shift) <span style="color: #74531f;">SunsetQuestSqrtFloatUsingIntVersion</span>
+  (<span style="color: #2b91af;">BigInteger</span> x, <span style="color: #0000ff;">int</span> shift = <span style="color: #09885a;">0</span>, <span style="color: #0000ff;">int</span> wantedPrecision = <span style="color: #09885a;">0</span>)
+{
+  <span style="color: #0000ff;">int</span> xLen = (<span style="color: #0000ff;">int</span>)x.GetBitLength();
+  <span style="color: #0000ff;">if</span> (wantedPrecision == <span style="color: #09885a;">0</span>) wantedPrecision = xLen;
+  <span style="color: #0000ff;">if</span> (x == <span style="color: #09885a;">0</span>) <span style="color: #0000ff;">return</span> (<span style="color: #09885a;">0</span>, wantedPrecision);
+  <span style="color: #0000ff;">int</span> totalLen = shift + xLen;
+  <span style="color: #0000ff;">var</span> needToShiftInputBy = (<span style="color: #09885a;">2</span> * wantedPrecision - xLen) - (totalLen &amp; <span style="color: #09885a;">1</span>);
+  <span style="color: #0000ff;">var</span> val = SunsetQuestSqrt(x &lt;&lt; needToShiftInputBy);
+  <span style="color: #0000ff;">var</span> retShift = (totalLen + ((totalLen &gt; <span style="color: #09885a;">0</span>) ? <span style="color: #09885a;">1</span> : <span style="color: #09885a;">0</span>)) / <span style="color: #09885a;">2</span> - wantedPrecision;
+  <span style="color: #0000ff;">return</span> (val, retShift);
+}</code></pre>
+                    </MudPaper>
+
+                    <MudText Typo="Typo.body1" Class="mb-4">
+                        The pre/post calculations are relatively simple. In a nutshell, the precision we get out of the <code>Sqrt</code> function is half what we put in. So, if we want 20 bits of precision, we just scale the size of the input X to 40 bits.
+                    </MudText>
+                    <MudText Typo="Typo.body1" Class="mb-6">
+                        The shifts are mostly straightforward calculations. The "<code>(totalLen & 1)</code>" is required to make sure we shift by an even amount. For example, the binary Sqrt of 10000 is 100. This result is simply a right shift by an even number. If we had Sqrt(0b100000) (aka 32), then the Sqrt is 0b101(aka 5), and this is not a simple right shift anymore. We just need to keep the input length an odd number in length.
+                    </MudText>
+                </div>
+
+                <div id="round-to-nearest">
+                    <MudText Typo="Typo.h5" GutterBottom="true">Round-to-Nearest Integer Version / Adapter</MudText>
+                    <MudText Typo="Typo.body1" Class="mb-4">
+                        The <code>Sqrt</code> functions here all round down to the nearest integer. This is the standard for integer functions. If the result of a sqrt function is 99.999999998, then it should be rounded down to 99. However, in some cases, rounding to the nearest integer is preferred. To do this, all that is needed is to calculate one extra bit of precision with the standard integer sqrt function. If that extra ends up being a '0', it would be rounded down, or if a '1' bit, then rounded up.
+                    </MudText>
+
+                    <MudPaper Class="pa-4 mb-4" Elevation="1" Style="background: var(--mud-palette-background-gray); border: 1px solid var(--mud-palette-lines-default);">
+                        <pre style="overflow-x: auto; font-family: 'Courier New', monospace; font-size: 0.875rem; line-height: 1.4; margin: 0; color: var(--mud-palette-text-primary);"><code><span style="color: #2b91af;">BigInteger</span> <span style="color: #74531f;">SqrtNearestInt</span>(<span style="color: #2b91af;">BigInteger</span> x)
+{
+  x &lt;&lt;= <span style="color: #09885a;">2</span>; <span style="color: #008000;">// left shift by 2</span>
+  <span style="color: #0000ff;">var</span> result = SunsetQuestSqrt(x);
+  <span style="color: #0000ff;">if</span> (result &amp; <span style="color: #09885a;">1</span> == <span style="color: #09885a;">1</span>)
+    result++;
+  <span style="color: #0000ff;">return</span> (result &gt;&gt; <span style="color: #09885a;">1</span>); <span style="color: #008000;">//right shift by 1</span>
+}</code></pre>
+                    </MudPaper>
+
+                    <MudAlert Severity="Severity.Warning" Class="mb-6">
+                        <strong>Note:</strong> This is untested.
+                    </MudAlert>
+                </div>
+
+                <div id="verification">
+                    <MudText Typo="Typo.h5" GutterBottom="true">Testing</MudText>
+                    <MudText Typo="Typo.body1" Class="mb-4">
+                        Extensive testing has been done for this algorithm, and I believe all the errors have been removed. However, to guarantee correctness, the following can be added near the end of the <code>sqrt</code> function. It will have around a 10% performance cost.
+                    </MudText>
+
+                    <MudPaper Class="pa-4 mb-4" Elevation="1" Style="background: var(--mud-palette-background-gray); border: 1px solid var(--mud-palette-lines-default);">
+                        <pre style="overflow-x: auto; font-family: 'Courier New', monospace; font-size: 0.875rem; line-height: 1.4; margin: 0; color: var(--mud-palette-text-primary);"><code><span style="color: #008000;">// lets test the integer function: val = Sqrt(x)</span>
+<span style="color: #2b91af;">BigInteger</span> squared = val * val;
+<span style="color: #0000ff;">if</span> (squared &gt; x)
+{
+  <span style="color: #2b91af;">Console</span>.WriteLine($<span style="color: #a31515;">"val^2 ({squared}) &lt; x({x})"</span>);
+  <span style="color: #0000ff;">throw</span> <span style="color: #0000ff;">new</span> <span style="color: #2b91af;">Exception</span>(<span style="color: #a31515;">"Sqrt function had internal error - value too high"</span>);
+}
+<span style="color: #0000ff;">if</span> ((squared + <span style="color: #09885a;">2</span> * val + <span style="color: #09885a;">1</span>) &lt;= x)
+{
+  <span style="color: #2b91af;">Console</span>.WriteLine($<span style="color: #a31515;">"(val+1)^2({(squared + 2 * val + 1)}) &gt;= x({x})"</span>);
+  <span style="color: #0000ff;">throw</span> <span style="color: #0000ff;">new</span> <span style="color: #2b91af;">Exception</span>(<span style="color: #a31515;">"Sqrt function had internal error - value too low"</span>);
+}</code></pre>
+                    </MudPaper>
+
+                    <MudText Typo="Typo.body1" Class="mb-2">
+                        A considerable amount of time was spent testing the integer sqrt. It ran for several days on a 32-thread 1950x Threadripper with no errors.
+                    </MudText>
+                    <MudText Typo="Typo.body1" Class="mb-2">Tests include:</MudText>
+                    <MudList T="string" Dense="true" Class="mb-4">
+                        <MudListItem>Verification 1: Common issues in the past number testing</MudListItem>
+                        <MudListItem>Verification 2: Brute Force Testing (Zero and up) [Ran up to 3.4e11 or 2<sup>37</sup>]</MudListItem>
+                        <MudListItem>Verification 3: 2<sup>n</sup> + [-5 to +5] Testing</MudListItem>
+                        <MudListItem>Verification 4: n<sup>[2 to 7]</sup> + [-2 to 2] Testing</MudListItem>
+                        <MudListItem>Verification 5: n<sup>2</sup> –[0,1] Testing – overlaps with Verification 4 but tests larger numbers</MudListItem>
+                        <MudListItem>Verification 6: Random number testing</MudListItem>
+                    </MudList>
+                    <MudText Typo="Typo.body1" Class="mb-4">
+                        The amount of testing has been extensive, so hopefully, there are no errors, however, if any are found, please report them.
+                    </MudText>
+
+                    <MudAlert Severity="Severity.Info" Class="mb-6">
+                        <strong>Note:</strong> Java's <code>Sqrt</code> function was converted line by line from Java to C#, but for some reason, there are occasional errors in the last few bits when converted and run in C#. This is probably some rounding difference and has not been investigated. Java's <code>Sqrt</code> (in Java) does not have these errors.
+                    </MudAlert>
+                </div>
+            </div>
+
+            <div id="java-version">
+                <MudText Typo="Typo.h4" GutterBottom="true" Color="Color.Primary">Java Version</MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    I wanted to create a Java version since Java is one of the most used programming languages. I basically took the C# version and made some adjustments to it. My Java skills are minimal, so I'm sure more optimizations can be done. Using the Newton Plus, it is still about 15X-45X faster than the built-in Java BigInteger Sqrt for numbers between 64 bits and 10240 bits in length. The built-in Java version has the advantage of numbers under 64 bits in length since it can use private Java libraries. For numbers over 64 bits, Newton Plus is much faster, however, if we use private java <code>BigInteger</code> methods and <code>MutableBigInteger</code>, then we can achieve even greater performance.
+                </MudText>
+
+                <div id="java-performance">
+                    <MudText Typo="Typo.h5" GutterBottom="true">Performance Chart</MudText>
+                    <MudText Typo="Typo.body1" Class="mb-4">
+                        The points below represent an average score for random numbers of different sizes. The gray points are the performance of Java's Big Integer. The orange is this paper's Newton Plus. Each dot represents the average of two trials, where each trial was a loop of thousands to millions of tests.
+                    </MudText>
+                    <MudText Typo="Typo.body1" Class="mb-2">Random Notes:</MudText>
+                    <MudList T="string" Dense="true" Class="mb-4">
+                        <MudListItem>The yellow is the speed-up. It is just the NewtonPlus/JavasSqrt.</MudListItem>
+                        <MudListItem>It is up to 50X (5000%) faster for numbers around 10240 bits in length. For larger numbers, I would expect this to be even higher, like the C# chart.</MudListItem>
+                    </MudList>
+
+                    <MudGrid Spacing="2" Class="mb-6">
+                        <MudItem Xs="12">
+                            <MudPaper Class="pa-4 text-center" Elevation="1">
+                                <img src="images/NewtonPlusFastSquareRoot/NewtonPlusFastSqrtInJava2Chart.jpg" 
+                                     alt="Java Performance Chart" 
+                                     style="max-width: 100%; height: auto;" />
+                            </MudPaper>
+                        </MudItem>
+                        <MudItem Xs="12">
+                            <MudPaper Class="pa-4 text-center" Elevation="1">
+                                <img src="images/NewtonPlusFastSquareRoot/NewtonPlusFastSqrtInJava3Chart.jpg" 
+                                     alt="Zoomed Java Performance Chart" 
+                                     style="max-width: 100%; height: auto;" />
+                                <MudText Typo="Typo.caption" Class="mt-2">Zoomed view for better detail</MudText>
+                            </MudPaper>
+                        </MudItem>
+                        <MudItem Xs="12">
+                            <MudPaper Class="pa-4 text-center" Elevation="1">
+                                <img src="images/NewtonPlusFastSquareRoot/NewtonPlusFastSqrtInJava4Chart.jpg" 
+                                     alt="Logarithmic Performance Chart" 
+                                     style="max-width: 100%; height: auto;" />
+                                <MudText Typo="Typo.caption" Class="mt-2">
+                                    Logarithmic view - each horizontal line represents a 2X performance gain. Yellow shows speed-up ratio.
+                                </MudText>
+                            </MudPaper>
+                        </MudItem>
+                    </MudGrid>
+                </div>
+
+                <div id="java-code">
+                    <MudText Typo="Typo.h5" GutterBottom="true">The Code (Java Version)</MudText>
+                    <MudPaper Class="pa-4 mb-6" Elevation="1" Style="background: var(--mud-palette-background-gray); border: 1px solid var(--mud-palette-lines-default);">
+                        <pre style="overflow-x: auto; font-family: 'Courier New', monospace; font-size: 0.875rem; line-height: 1.4; margin: 0; color: var(--mud-palette-text-primary);"><code><span style="color: #0000ff;">public</span> <span style="color: #0000ff;">static</span> <span style="color: #2b91af;">BigInteger</span> <span style="color: #74531f;">NewtonPlusSqrt</span>(<span style="color: #2b91af;">BigInteger</span> x) {
+  <span style="color: #0000ff;">if</span> (x.compareTo(<span style="color: #2b91af;">BigInteger</span>.valueOf(<span style="color: #09885a;">144838757784765629L</span>)) &lt; <span style="color: #09885a;">0</span>) {
+    <span style="color: #0000ff;">long</span> xAsLong = x.longValue();
+    <span style="color: #0000ff;">long</span> vInt = (<span style="color: #0000ff;">long</span>)<span style="color: #2b91af;">Math</span>.sqrt(xAsLong);
+    <span style="color: #0000ff;">if</span> (vInt * vInt &gt; xAsLong)
+      vInt--;
+    <span style="color: #0000ff;">return</span> <span style="color: #2b91af;">BigInteger</span>.valueOf(vInt);  }
+  <span style="color: #0000ff;">double</span> xAsDub = x.doubleValue();
+  <span style="color: #2b91af;">BigInteger</span> val;
+  <span style="color: #0000ff;">if</span> (xAsDub &lt; <span style="color: #09885a;">2.1267e37</span>) <span style="color: #008000;">// 2.12e37 largest here since sqrt(long.max*long.max) &gt; long.max</span>
+  {
+    <span style="color: #0000ff;">long</span> vInt = (<span style="color: #0000ff;">long</span>)<span style="color: #2b91af;">Math</span>.sqrt(xAsDub);
+    val = <span style="color: #2b91af;">BigInteger</span>.valueOf((vInt + x.divide(<span style="color: #2b91af;">BigInteger</span>.valueOf(vInt)).longValue()) &gt;&gt; <span style="color: #09885a;">1</span>);
+  }
+  <span style="color: #0000ff;">else</span> <span style="color: #0000ff;">if</span> (xAsDub &lt; <span style="color: #09885a;">4.3322e127</span>) {
+    <span style="color: #008000;">// Convert a double to a BigInteger</span>
+    <span style="color: #0000ff;">long</span> bits = <span style="color: #2b91af;">Double</span>.doubleToLongBits(<span style="color: #2b91af;">Math</span>.sqrt(xAsDub));
+    <span style="color: #0000ff;">int</span> exp = ((<span style="color: #0000ff;">int</span>) (bits &gt;&gt; <span style="color: #09885a;">52</span>) &amp; <span style="color: #09885a;">0x7ff</span>) - <span style="color: #09885a;">1075</span>;
+    val = <span style="color: #2b91af;">BigInteger</span>.valueOf((bits &amp; ((<span style="color: #09885a;">1L</span> &lt;&lt; <span style="color: #09885a;">52</span>)) - <span style="color: #09885a;">1</span>) | (<span style="color: #09885a;">1L</span> &lt;&lt; <span style="color: #09885a;">52</span>)).shiftLeft(exp);
+    val = x.divide(val).add(val).shiftRight(<span style="color: #09885a;">1</span>);
+    <span style="color: #0000ff;">if</span> (xAsDub &gt; <span style="color: #09885a;">2e63</span>) {
+    val = x.divide(val).add(val).shiftRight(<span style="color: #09885a;">1</span>);  }
+  }
+  <span style="color: #0000ff;">else</span> <span style="color: #008000;">// handle large numbers over 4.3322e127</span>
+  {
+    <span style="color: #0000ff;">int</span> xLen = x.bitLength();
+    <span style="color: #0000ff;">int</span> wantedPrecision = ((xLen + <span style="color: #09885a;">1</span>) / <span style="color: #09885a;">2</span>);
+    <span style="color: #0000ff;">int</span> xLenMod = xLen + (xLen &amp; <span style="color: #09885a;">1</span>) + <span style="color: #09885a;">1</span>;
+    <span style="color: #008000;">//////// Do the first Sqrt on Hardware ////////</span>
+    <span style="color: #0000ff;">long</span> tempX = x.shiftRight(xLenMod - <span style="color: #09885a;">63</span>).longValue();
+    <span style="color: #0000ff;">double</span> tempSqrt1 = <span style="color: #2b91af;">Math</span>.sqrt(tempX);
+    <span style="color: #0000ff;">long</span> valLong = <span style="color: #2b91af;">Double</span>.doubleToLongBits(tempSqrt1) &amp; <span style="color: #09885a;">0x1fffffffffffff</span>;
+    <span style="color: #0000ff;">if</span> (valLong == <span style="color: #09885a;">0</span>)
+      valLong = <span style="color: #09885a;">1L</span> &lt;&lt; <span style="color: #09885a;">53</span>;
+    <span style="color: #008000;">//////// Classic Newton Iterations ////////</span>
+    val = <span style="color: #2b91af;">BigInteger</span>.valueOf(valLong).shiftLeft(<span style="color: #09885a;">53</span> - <span style="color: #09885a;">1</span>)
+    .add((x.shiftRight(xLenMod - (<span style="color: #09885a;">3</span> * <span style="color: #09885a;">53</span>))).divide(<span style="color: #2b91af;">BigInteger</span>.valueOf(valLong)));
+    <span style="color: #0000ff;">int</span> size = <span style="color: #09885a;">106</span>;
+    <span style="color: #0000ff;">for</span> (; size &lt; <span style="color: #09885a;">256</span>; size &lt;&lt;= <span style="color: #09885a;">1</span>) {
+    val = val.shiftLeft(size - <span style="color: #09885a;">1</span>).add(x.shiftRight(xLenMod - (<span style="color: #09885a;">3</span> * size)).divide(val)); }
+    <span style="color: #0000ff;">if</span> (xAsDub &gt; <span style="color: #09885a;">4e254</span>) <span style="color: #008000;">// 4e254 = 1&lt;&lt;845.77 </span>
+    {
+      <span style="color: #0000ff;">int</span> numOfNewtonSteps = <span style="color: #09885a;">31</span> - <span style="color: #2b91af;">Integer</span>.numberOfLeadingZeros(wantedPrecision / size) + <span style="color: #09885a;">1</span>;
+      <span style="color: #008000;">// Apply Starting Size</span>
+      <span style="color: #0000ff;">int</span> wantedSize = (wantedPrecision &gt;&gt; numOfNewtonSteps) + <span style="color: #09885a;">2</span>;
+      <span style="color: #0000ff;">int</span> needToShiftBy = size - wantedSize;
+      val = val.shiftRight(needToShiftBy);
+      size = wantedSize;
+      <span style="color: #0000ff;">do</span> {
+        <span style="color: #008000;">//////// Newton Plus Iteration ////////</span>
+        <span style="color: #0000ff;">int</span> shiftX = xLenMod - (<span style="color: #09885a;">3</span> * size);
+        <span style="color: #2b91af;">BigInteger</span> valSqrd = val.multiply(val).shiftLeft(size - <span style="color: #09885a;">1</span>);
+        <span style="color: #2b91af;">BigInteger</span> valSU = x.shiftRight(shiftX).subtract(valSqrd);
+        val = val.shiftLeft(size).add(valSU.divide(val));
+        size *= <span style="color: #09885a;">2</span>;
+      } <span style="color: #0000ff;">while</span> (size &lt; wantedPrecision);
+    }
+    val = val.shiftRight(size - wantedPrecision);
+  }
+  <span style="color: #008000;">// Detect a round ups. This function can be further optimized - see article.</span>
+  <span style="color: #008000;">// For a ~7% speed bump the following line can be removed but round-ups will occur.</span>
+  <span style="color: #0000ff;">if</span> (val.multiply(val).compareTo(x) &gt; <span style="color: #09885a;">0</span>)
+    val = val.subtract(<span style="color: #2b91af;">BigInteger</span>.ONE);
+  <span style="color: #0000ff;">return</span> val;
+}</code></pre>
+                    </MudPaper>
+                </div>
+            </div>
+
+            <div id="worlds-fastest">
+                <MudText Typo="Typo.h4" GutterBottom="true" Color="Color.Primary">World's Fastest Square Root for Big Numbers?</MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    The World's fastest for Java and C#... I think so. But this project is not the world's fastest square root.
+                </MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    The fastest that I have found is the GMP Square Root. It is considerably faster. GMP/MPIR is likely faster because it is written in assembly and C – both low-level languages. When writing in asm/c, the hardware architecture can be used to its fullest, including SSE/AVX 128-bit instructions/registers, optimizing cache, and other close-to-metal tricks/instructions.
+                </MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">Here are some very rough comparisons: (in ns)</MudText>
+
+                <MudSimpleTable Dense="true" Hover="true" Class="mb-6">
+                    <thead>
+                        <tr>
+                            <th>Number Size</th>
+                            <th>GMP (ns)</th>
+                            <th>This Project (ns)</th>
+                            <th>Speed-Up</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1E+77</td><td>350</td><td>1058</td><td>3.0X</td></tr>
+                        <tr><td>1E+154</td><td>650</td><td>2715</td><td>4.2X</td></tr>
+                        <tr><td>1E+308</td><td>1150</td><td>5330</td><td>4.6X</td></tr>
+                        <tr><td>1E+616</td><td>1650</td><td>7571</td><td>4.6X</td></tr>
+                        <tr><td>1E+1233</td><td>2450</td><td>14980</td><td>6.1X</td></tr>
+                        <tr><td>1E+2466</td><td>4250</td><td>35041</td><td>8.2X</td></tr>
+                        <tr><td>1E+4932</td><td>6650</td><td>121500</td><td>18X</td></tr>
+                        <tr><td>1E+9864</td><td>17650</td><td>458488</td><td>26X</td></tr>
+                        <tr><td>1E+19728</td><td>51850</td><td>1815669</td><td>35X</td></tr>
+                        <tr><td>1E+39457</td><td>144950</td><td>6762354</td><td>47X</td></tr>
+                    </tbody>
+                </MudSimpleTable>
+            </div>
+
+            <div id="optimizations">
+                <MudText Typo="Typo.h4" GutterBottom="true" Color="Color.Primary">Optimizations</MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    All this speedup is done with different optimizations, tricks, techniques, technologies, creative ideas, or whatever we want to call them. Each one of these ideas adds to the overall performance. The ideas here come from myself and others.
+                </MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    First off, let's review the basics. There are a few long-time-known methods of finding a square root, and the most popular is Newton's method (also known as the Babylonian method or Heron's method). It can be summarized into:
+                </MudText>
+
+                <MudPaper Class="pa-4 mb-4" Elevation="1" Style="background: var(--mud-palette-background-gray); border: 1px solid var(--mud-palette-lines-default);">
+                    <pre style="overflow-x: auto; font-family: 'Courier New', monospace; font-size: 0.875rem; line-height: 1.4; margin: 0; color: var(--mud-palette-text-primary);"><code><span style="color: #008000;">Let x = the number we want to find the sqrt of</span>
+<span style="color: #008000;">Let v = a rough estimate of Sqrt(x)</span>
+<span style="color: #0000ff;">while</span>(desired_precision_not_met) 
+  v = (v + x / v) / <span style="color: #09885a;">2</span>
+<span style="color: #0000ff;">return</span> v</code></pre>
+                </MudPaper>
+
+                <MudText Typo="Typo.body1" Class="mb-6">
+                    When calculating a square root using Newton's method (and other methods), we start by finding the most significant digits. This first step can be done by choosing a number that is half the number of bits as the inputs. So, the number 2<sup>101</sup> (a 1 with 101 zeros in binary) will have a good starting point of around 2<sup>51</sup>. This roughly gets us started with one bit of accuracy at the correct scale.
+                </MudText>
+
+                <MudText Typo="Typo.h5" GutterBottom="true">Optimization: Shrinking the Division (Newton Plus)</MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    When calculating Newton's method, the costliest part is the division. The division is time-consuming for computers and humans alike. If somehow this division can be shrunk, it would put us in a much better place regarding the work needed for the calculation.
+                </MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    When doing typical Newton iterations by hand in binary, something jumps out. The "v +" is just the previous iteration of v tacked on the front. Furthermore, these bits are already there, so we are just upshifting the top half by 1. If we already have these bits, do we really need to have them in the divide? Can we somehow remove this part since we have it already? The answer is they don't need to be in the divide.
+                </MudText>
+
+                <MudText Typo="Typo.h6" GutterBottom="true">The Code for Newton Plus</MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    Below is one iteration of Newton Plus. This should be repeated until the desired precision is met.
+                </MudText>
+
+                <MudPaper Class="pa-4 mb-6" Elevation="1" Style="background: var(--mud-palette-background-gray); border: 1px solid var(--mud-palette-lines-default);">
+                    <pre style="overflow-x: auto; font-family: 'Courier New', monospace; font-size: 0.875rem; line-height: 1.4; margin: 0; color: var(--mud-palette-text-primary);"><code><span style="color: #0000ff;">void</span> <span style="color: #74531f;">NewtonPlus</span>(<span style="color: #2b91af;">BigInteger</span> x, <span style="color: #0000ff;">int</span> xLenMod, <span style="color: #0000ff;">ref</span> <span style="color: #0000ff;">int</span> size, <span style="color: #0000ff;">ref</span> <span style="color: #2b91af;">BigInteger</span> val)
+{
+  <span style="color: #0000ff;">int</span> shiftX = xLenMod - (<span style="color: #09885a;">3</span> * size);
+  <span style="color: #2b91af;">BigInteger</span> valSqrd = (val * val) &lt;&lt; (size - <span style="color: #09885a;">1</span>);
+  <span style="color: #2b91af;">BigInteger</span> valSU = (x &gt;&gt; shiftX) - valSqrd;
+  val = (val &lt;&lt; size) + (valSU / val);
+  size &lt;&lt;= <span style="color: #09885a;">1</span>;
+}</code></pre>
+                </MudPaper>
+
+                <MudText Typo="Typo.body1" Class="mb-2">The parameters:</MudText>
+                <MudList T="string" Dense="true" Class="mb-4">
+                    <MudListItem>"<code>X</code>" is The input. The value we are trying to find the Sqrt of.</MudListItem>
+                    <MudListItem>"<code>xLenMod</code>" is <code>Len(X)</code> rounded up to the next even number. It is just calculated once.</MudListItem>
+                    <MudListItem>"<code>size</code>" is a maintained current size of <code>val</code>. This is so it does not need to be recalculated each time the method below is called. The size is also doubled when the method is called.</MudListItem>
+                    <MudListItem>"<code>val</code>" is the current result. Each call to this function doubles the precision.</MudListItem>
+                </MudList>
+
+                <MudText Typo="Typo.body1" Class="mb-4">Just for comparison, here is a typical Newton:</MudText>
+
+                <MudPaper Class="pa-4 mb-6" Elevation="1" Style="background: var(--mud-palette-background-gray); border: 1px solid var(--mud-palette-lines-default);">
+                    <pre style="overflow-x: auto; font-family: 'Courier New', monospace; font-size: 0.875rem; line-height: 1.4; margin: 0; color: var(--mud-palette-text-primary);"><code><span style="color: #0000ff;">void</span> <span style="color: #74531f;">NewtonClassic</span>(<span style="color: #2b91af;">BigInteger</span> x, <span style="color: #0000ff;">int</span> xLenMod, <span style="color: #0000ff;">ref</span> <span style="color: #0000ff;">int</span> size, <span style="color: #0000ff;">ref</span> <span style="color: #2b91af;">BigInteger</span> val)
+{
+  <span style="color: #2b91af;">BigInteger</span> tempX = x &gt;&gt; xLenMod - (<span style="color: #09885a;">3</span> * size) + <span style="color: #09885a;">1</span>;
+  val = (val &lt;&lt; (size - <span style="color: #09885a;">1</span>)) + tempX / val;
+  size &lt;&lt;= <span style="color: #09885a;">1</span>;
+}</code></pre>
+                </MudPaper>
+            </div>
+
+            <div id="further-ideas">
+                <MudText Typo="Typo.h4" GutterBottom="true" Color="Color.Primary">Further Optimization Ideas</MudText>
+                <MudText Typo="Typo.body1" Class="mb-6">
+                    Here are additional optimization ideas for the rest of the world to work on:
+                </MudText>
+
+                <MudExpansionPanels Elevation="1" Class="mb-6">
+                    <MudExpansionPanel Text="A Faster 'val * val'">
+                        <MudText Typo="Typo.body1" Class="mb-4">
+                            In the Newton Plus calculation, we are calculating the full answer of <strong>V<sup>2</sup></strong>, but we really only need to calculate the bottom half. The top half of <strong>V<sup>2</sup></strong> already exists in <strong>X</strong>. A custom <code>BigInteger</code> class may need to be built to achieve this optimization.
+                        </MudText>
+                        <MudChip T="string" Label="true" Color="Color.Secondary">Impact: Medium (4-6% faster)</MudChip>
+                    </MudExpansionPanel>
+
+                    <MudExpansionPanel Text="Concatenating Instead of Shifting and Adding">
+                        <MudText Typo="Typo.body1" Class="mb-4">
+                            Instead of doing a left shift and add operation, we could concatenate the bits directly. This would require a custom <code>BigInteger</code> class with concatenation support.
+                        </MudText>
+                        <MudChip T="string" Label="true" Color="Color.Secondary">Impact: Unknown</MudChip>
+                    </MudExpansionPanel>
+
+                    <MudExpansionPanel Text="Using Extra Lucky Bits">
+                        <MudText Typo="Typo.body1" Class="mb-4">
+                            On each Newton iteration, we sometimes get some free bits of accuracy by lucky guesses. Detecting and using these could provide minor performance gains, though overhead might make this impractical.
+                        </MudText>
+                        <MudChip T="string" Label="true" Color="Color.Secondary">Impact: Small</MudChip>
+                    </MudExpansionPanel>
+
+                    <MudExpansionPanel Text="Platform-Specific Improvements">
+                        <MudText Typo="Typo.body1" Class="mb-2">
+                            <strong>Mutable Big Integers:</strong> Use mutable <code>BigIntegers</code> instead of immutable ones to avoid memory allocations.
+                        </MudText>
+                        <MudText Typo="Typo.body1" Class="mb-4">
+                            <strong>Native C Wrapper:</strong> Translate to C for even better performance using low-level optimizations.
+                        </MudText>
+                        <MudChip T="string" Label="true" Color="Color.Secondary">Impact: Medium to Minor</MudChip>
+                    </MudExpansionPanel>
+                </MudExpansionPanels>
+            </div>
+
+            <div id="history">
+                <MudText Typo="Typo.h4" GutterBottom="true" Color="Color.Primary">How Did This Function Come About?</MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    I needed a Big Integer square root function for a project I was working on. I looked around, found a few, and selected one I liked. The one I liked was not on a site I use called StackOverflow, so I <MudLink Href="https://stackoverflow.com/a/58697726/2352507" Target="_blank" Color="Color.Primary">re-posted it</MudLink> (with credit to the author/date). After some time passed, there was a post by MaxKlaxx. MaxKlaxx posted benchmarks comparing his and several others, including the one I re-posted as "SunsetQuest" – even though it was not mine. The one with Sunsetquest was one of the lowest performers, and if anyone knows much about me, I'm all about efficient code – duh! So, I decided to make my own sqrt function to see if I could take the lead.
+                </MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    Max's algorithm was fast from small to large integers, using the built-in hardware <code>SQRT()</code> for small numbers and as an initial guess for larger numbers combined with Newton iterations.
+                </MudText>
+                <MudText Typo="Typo.body1" Class="mb-6">
+                    After several weeks of working on it here and there, I gave up and wrote, "THIS PROJECT WAS A DISASTER!!!!! 1/8/2021". But, after some time went by, ideas started bubbling up. The first one was basically trying to split the sqrt into smaller square roots. Long story short, that idea was a flop! But ideas kept flowing for some reason, usually in the middle of the night. With all these working together, the square root is super quick. This solution is 43X faster for larger numbers than the next fastest C# algorithm I could find.
+                </MudText>
+            </div>
+
+            <MudDivider Class="my-6" />
+
+            <MudText Typo="Typo.h5" GutterBottom="true">History</MudText>
+            <MudList T="string" Dense="true" Class="mb-4">
+                <MudListItem>3/14/2022: Initial version</MudListItem>
+                <MudListItem>7/1/2023: Fixed HTML rendering issues, general cleanup/grammar, and made examples easier to follow</MudListItem>
+                <MudListItem>2/2025: Enhanced with SunsetQuestSqrt for very large numbers</MudListItem>
+            </MudList>
+
+            <MudText Typo="Typo.h5" GutterBottom="true">License</MudText>
+            <MudText Typo="Typo.body1" Class="mb-4">
+                This article, along with any associated source code and files, is licensed under 
+                <MudLink Href="http://www.opensource.org/licenses/mit-license.php" Target="_blank" Color="Color.Primary">The MIT License.</MudLink>
+            </MudText>
+
+            <MudDivider Class="my-6" />
+
+            <MudPaper Class="pa-4" Elevation="1">
+                <MudText Typo="Typo.subtitle2" Class="mb-2">Written By</MudText>
+                <MudText Typo="Typo.h6" Color="Color.Secondary" Class="mb-2">Ryan Scott White</MudText>
+                <MudText Typo="Typo.body2">
+                    Ryan is an IT Coordinator, living in Pleasanton, California, United States
+                </MudText>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+</MudContainer>

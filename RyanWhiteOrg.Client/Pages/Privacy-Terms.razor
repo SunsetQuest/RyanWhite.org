@@ -1,0 +1,91 @@
+﻿@page "/Privacy-Terms"
+@using MudBlazor
+
+<MudPaper Class="pa-4">
+    <MudText Typo="Typo.h5">Privacy Policy & Terms of Service</MudText>
+    @((MarkupString)htmlContent)
+</MudPaper>
+
+@code {
+    private string htmlContent = """"
+    <h1>Privacy Policy &amp; Terms of Service</h1>
+    <p><em>Last updated: 9/1/2025</em></p>
+
+    <h2>Introduction</h2>
+    <p>This page explains how your information is handled and the terms under which you may use this website. By accessing or using the site, you agree to this Privacy Policy and Terms of Service.</p>
+    <hr>
+    </br>
+
+    <h2>Privacy Policy</h2>
+
+    <h3>Information We Collect</h3>
+    <ul>
+        <li><strong>Server Logs:</strong> IP address, browser type, device details, timestamps.</li>
+        <li><strong>Chatbot Interactions:</strong> Inputs may be temporarily processed to generate responses. They are not stored persistently at this time.</li>
+        <li><strong>Cookies:</strong> Not currently used, but may be introduced in the future.</li>
+    </ul>
+    </br>
+
+    <h3>How We Use Information</h3>
+    <ul>
+        <li>To operate and secure the site</li>
+        <li>To improve functionality and performance</li>
+        <li>To prevent misuse or abuse</li>
+    </ul>
+    </br>
+
+    <h3>Sharing of Information</h3>
+    <p>We do not sell or rent data. Information may be shared only:</p>
+    <ul>
+        <li>To comply with legal requirements</li>
+        <li>To protect security and rights</li>
+        <li>With service providers that support site operation</li>
+    </ul>
+    </br>
+
+    <h3>Data Retention</h3>
+    <p>Logs are retained only as long as necessary for security and maintenance. Chatbot inputs are transient.</p>
+    <hr>
+    </br>
+
+    <h2>Terms of Service</h2>
+
+    <h3>Site Use</h3>
+    <ul>
+        <li>Use the site only for lawful purposes.</li>
+        <li>Do not disrupt or attack the site or servers.</li>
+        <li>The site is for personal, non-commercial use unless authorized.</li>
+    </ul>
+
+    <h3>Chatbot Disclaimer</h3>
+    <ul>
+        <li>Chatbot responses are automatically generated and may be inaccurate or inappropriate.</li>
+        <li><strong>No Advice:</strong> Chatbot outputs are not legal, medical, financial, or professional advice.</li>
+        <li>Use at your own risk.</li>
+    </ul>
+
+    <h3>Intellectual Property</h3>
+    <p>Site design, content, and code are owned or licensed to the operator.</p>
+    </br>
+
+    <h3>Disclaimers and Liability</h3>
+    <ul>
+        <li>Site provided “as is” without warranties.</li>
+        <li>Operator not liable for damages from use of the site or chatbot.</li>
+        <li>Sole remedy is to stop using the site.</li>
+    </ul>
+    </br>
+
+    <h3>Changes</h3>
+    <p>We may update these terms and policies. The latest version will be posted here.</p>
+    <hr>
+</br>
+
+    <h2>Governing Law</h2>
+    <p>These Terms and Privacy Policy are governed by the laws of [Insert jurisdiction].</p>
+    <hr>
+</br>
+    <h2>Contact</h2>
+    <p>For questions, contact: s u n s e t q u e s t -A-T- h o t m a i l DOT com</p>
+"""";
+}

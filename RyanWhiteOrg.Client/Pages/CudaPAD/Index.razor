@@ -1,0 +1,552 @@
+﻿@page "/CudaPAD"
+
+<PageTitle>CudaPAD - CUDA PTX/SASS Assembly Viewer</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="mt-4">
+    <MudGrid Spacing="4">
+        <!-- Table of Contents -->
+        <MudItem Xs="12" Md="4">
+            <MudPaper Class="pa-4" Elevation="2" Style="position: sticky; top: 100px;">
+                <MudText Typo="Typo.h6" GutterBottom="true" Color="Color.Primary">Contents</MudText>
+                <MudNavMenu>
+                    <MudNavLink Href="/CudaPAD#introduction">Introduction</MudNavLink>
+                    <MudNavLink Href="/CudaPAD#what-is-cudapad">What is CudaPAD?</MudNavLink>
+                    <MudNavLink Href="/CudaPAD#background">Background</MudNavLink>
+                    <MudNavLink Href="/CudaPAD#using-cudapad">Using CudaPAD</MudNavLink>
+                    <MudNavLink Href="/CudaPAD#features">Features</MudNavLink>
+                    <MudNavLink Href="/CudaPAD#advantages">Advantages</MudNavLink>
+                    <MudNavLink Href="/CudaPAD#under-the-hood">Under the Hood</MudNavLink>
+                    <MudNavLink Href="/CudaPAD#similar-programs">Similar Programs</MudNavLink>
+                    <MudNavLink Href="/CudaPAD#videos">Videos</MudNavLink>
+                    <MudNavLink Href="/CudaPAD#history">History</MudNavLink>
+                </MudNavMenu>
+            </MudPaper>
+        </MudItem>
+
+        <!-- Main Content -->
+        <MudItem Xs="12" Md="8">
+            <div id="header">
+                <MudText Typo="Typo.h3" GutterBottom="true">CudaPAD - CUDA Assembly Viewer</MudText>
+                <MudText Typo="Typo.subtitle1" Class="mb-4">
+                    See the original <MudLink Href="https://www.codeproject.com/Articles/999744/CudaPAD" Target="_blank" Color="Color.Primary">CodeProject article here</MudLink>.
+                </MudText>
+                <MudText Typo="Typo.subtitle1" Class="mb-6 fst-italic" Style="color: var(--mud-palette-text-secondary);">
+                    CudaPAD aids in optimizing and understanding nVidia's CUDA kernels by displaying an on-the-fly view of the PTX/SASS that makes up the GPU kernel. CudaPAD shows the PTX/SASS output with several visual aids to help understand how minor code tweaks or compiler options can affect the PTX/SASS.
+                </MudText>
+            </div>
+
+            <div id="what-is-cudapad" class="mb-6">
+                <MudText Typo="Typo.h4" GutterBottom="true" Color="Color.Primary">What is CudaPAD?</MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    Paste your CUDA C++ code in the left window and cleaned-up assembly will show up on the right side. Every time a small change is made to the source code window it automatically starts re-compiling (with an indicator) and displays the updated assembly on the right. In the top menu, the compiler options can be tinkered with to see how it impacts the assembly.
+                </MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    It also has some visual helpers. It will do a "diff" on the code with each change so the user can see what exactly changed. Also, matching the source code on the left window to the assembly on the right can be a daunting task so I added little visual lines that connect the two. Colorful highlighting was added to make the code and assembly easier to read. It also had register highlighting. A user could click on a register, and it would show up on the right. Also, raw assembly is pretty messy, so it strips out the junk for you.
+                </MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    It also has some tools. I made it so when you click on the error it would show you right where the issue is with the source code. Also, when right clicking it would do a Google search on the error.
+                </MudText>
+            </div>
+
+            <div id="introduction" class="mb-6">
+                <MudText Typo="Typo.h4" GutterBottom="true" Color="Color.Primary">Introduction</MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    What is PTX or SASS anyway? nVidia's PTX is an intermediate language for nVidia GPUs. It is more closely tied to pure GPU assembly (SASS) but slightly abstracted. PTX is less tied to the specific hardware or a hardware generation which makes it more useful in most cases when compared to assembly. One item it abstracts is physical register numbers which make it easier to use than the raw assembly. PTX instructions are usually translated into one or more actual SASS hardware instructions. SASS is hardcore assembly. It is what the GPU actually runs and is directly translated into machine code. Viewing SASS code is more difficult but it does show exactly what the GPU will do. As mentioned, SASS code also works with the registers directly so there is more control where registers are stored but it's another item that the programmer needs to keep track of and makes SASS more difficult to work with.
+                </MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    Often when programming in CUDA, there is a need to view what a kernel's PTX/SASS might look like and CudaPAD helps with this. There might be a need to view PTX/SASS for debugging, understanding what's happening, to squeeze a little more performance out of a kernel, or just for curiosity. To use the application, simply type or paste a kernel in the left panel and then the right panel will display the corresponding disassembly information. Visual informational aids like visual CUDA-to-PTX code matching lines, PTX cleanup, WinDiff, and quick register highlighting are built-in to help make the PTX easy to follow. Other on-the-fly information is also displayed like register counts, memory usage, and error information.
+                </MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    With any piece of code, there are often several ways to perform the same thing. Sometimes, just modifying a line or two will lead to different machine instructions with better registers and memory usage. Have fun and make some changes to a kernel in the left window and watch how the PTX/SASS changes on the right.
+                </MudText>
+                <MudAlert Severity="Severity.Info" Class="mb-4">
+                    Just as a quick note: CudaPAD does not run any code. CudaPAD is only for viewing PTX, SASS, and register/memory usage.
+                </MudAlert>
+                <MudPaper Class="pa-2 mb-4" Elevation="1">
+                    <img src="images/CudaPAD/10_Intro.png" class="img-fluid" alt="CudaPAD Interface" style="width: 100%; border-radius: 4px;" />
+                </MudPaper>
+            </div>
+
+            <div id="background" class="mb-6">
+                <MudText Typo="Typo.h4" GutterBottom="true" Color="Color.Primary">Background</MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    Like most of my projects, this one was grown out of a personal need. For some algorithms I develop, GPU efficiency is essential. One way to help with this is by understanding the low-level mechanics and making any necessary adjustments. Before creating this app, I would often get in this loop where I would write a critical performance kernel then view the PTX/SASS over and over using command line tools. Doing this repetitively was time-consuming so I decided to build a quick C# app that would automate the process.
+                </MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    It started out as a simple app that would take a kernel in the left window and then output the PTX to the right side window. This was accomplished by basically running the same command line tools as before, mainly nvcc.exe, but now in an automated fashion in the background. I got carried away however and within a short period of time, I started adding several features including automatic re-compiling, WinDiff, visual code line markers, compile errors, and register/memory usage.
+                </MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    AMD used to have a similar tool for Brook++ and this gave me the idea of having the two window app back in 2009 when I first built it. The tool had a left window where a Brook+ kernel could be added and a right window where the assembly would output to. A button could be clicked to update the output window. AMD has had a couple of these over the years but it has since been replaced with AMD's CodeXL.
+                </MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    AMD's CodeXL and nVidia's NSight have since replaced many tools like these however CudaPAD still has its place for quick, on the fly viewing of low-level assembly and experimentation. Both CodeXL and NSight are professional grade free tools and are a must-have for GPU developers.
+                </MudText>
+            </div>
+
+            <div id="using-cudapad" class="mb-6">
+                <MudText Typo="Typo.h4" GutterBottom="true" Color="Color.Primary">Using CudaPAD</MudText>
+
+                <MudText Typo="Typo.h5" GutterBottom="true">Requirements</MudText>
+                <MudText Typo="Typo.body1" Class="mb-2">
+                    CudaPAD is simple to use. But before running it, make sure these system requirements are met:
+                </MudText>
+                <MudList T="string" Class="mb-4">
+                    <MudListItem>
+                        Visual Studio 2017/2019 (Express/<MudLink Href="https://www.visualstudio.com/vs/community/" Target="_blank" Color="Color.Primary">Community</MudLink> editions are okay)
+                    </MudListItem>
+                    <MudListItem>
+                        <MudLink Href="https://developer.nvidia.com/cuda-downloads" Target="_blank" Color="Color.Primary">nVidia's CUDA 10</MudLink>
+                    </MudListItem>
+                </MudList>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    A dedicated GPU is not required since we are only compiling code and not running anything.
+                </MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    If the requirements are met, then simply launch the executable. When CudaPAD loads, it will have a sample kernel. The sample provides a quick place to start playing around or even a starting framework for a new kernel. Whenever the kernel on the left is edited, it will update the PTX or SASS on the right. If there is a compile error, it will show that near the bottom.
+                </MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    There are several features that can be enabled/disabled. All are on by default (also see <MudLink Href="#features" Color="Color.Primary">Features</MudLink> section).
+                </MudText>
+
+                <MudText Typo="Typo.h5" GutterBottom="true" Class="mt-4">PTX/SASS View Modes</MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    Change the drop-down textbox between PTX, SASS or SOURCE views.
+                </MudText>
+
+                <MudText Typo="Typo.subtitle1" GutterBottom="true"><strong>PTX view</strong></MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    Shows the PTX intermediate language output of the kernel. PTX is close to SASS hardware instructions but is slightly higher level and is less tied to a particular GPU generation. Usually, PTX instructions translate directly to SASS however sometimes there are multiple SASS instructions per PTX instruction.
+                </MudText>
+                <MudPaper Class="pa-2 mb-4" Elevation="1">
+                    <img src="images/CudaPAD/20_PTX_view.png" class="img-fluid" alt="PTX View" style="width: 100%; border-radius: 4px;" />
+                </MudPaper>
+
+                <MudText Typo="Typo.subtitle1" GutterBottom="true"><strong>SASS view</strong></MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    These are true assembly instructions. These types of instructions are executed directly on the GPU. The amount of visual information supplied when viewing SASS is less than PTX – like the visual code lines do not show.
+                </MudText>
+                <MudPaper Class="pa-2 mb-4" Elevation="1">
+                    <img src="images/CudaPAD/30_SASS_view.png" class="img-fluid" alt="SASS View" style="width: 100%; border-radius: 4px;" />
+                </MudPaper>
+
+                <MudText Typo="Typo.subtitle1" GutterBottom="true"><strong>Raw code view</strong></MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    This view is mostly for debugging CudaPAD itself. Behind the covers, this app does not re-compile after every change. It only re-compiles when the code is modified and not comments or whitespace. The raw code is a stripped down version of the real code. The reason this was added was that I did not want it to keep compiling when I was adding/editing comments or adding/removing whitespace. This would not be resource friendly and would also throw off the WinDiff feature.
+                </MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    In the background, CudaPAD simply compiles the kernels with CUDA tools. The CUDA compiler then, in turn, calls a C++ compiler like Visual Studio. So to run CudaPAD, CUDA needs to be installed and most likely a C++ compiler like Visual Studio.
+                </MudText>
+
+                <MudText Typo="Typo.h5" GutterBottom="true" Class="mt-4">Enabling/Disabling Features</MudText>
+                <MudPaper Class="pa-2 mb-4" Elevation="1">
+                    <img src="images/CudaPAD/40_Enabling-Disabling__features.png" class="img-fluid" alt="Feature toggle" style="width: 100%; border-radius: 4px;" />
+                </MudPaper>
+                <MudAlert Severity="Severity.Info" Class="mb-4">
+                    Disabling the auto-compile is useful for making multiple changes before a compile. This can help show the changes in the diff (differencing) output over several changes. To do a manual compile, just click the green 'start' in the top right corner.
+                </MudAlert>
+            </div>
+
+            <div id="features" class="mb-6">
+                <MudText Typo="Typo.h4" GutterBottom="true" Color="Color.Primary">Features</MudText>
+
+                <MudText Typo="Typo.h5" GutterBottom="true">Visual Code Lines</MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    These lines match up the CUDA source code to the PTX output. They help the programmer quickly identify what CUDA code matches up with what PTX. This function can be enabled or disabled by clicking the lines icon in the top of the PTX window.
+                </MudText>
+                <MudPaper Class="pa-2 mb-4" Elevation="1">
+                    <img src="images/CudaPAD/50_Visual_Code_Lines.png" class="img-fluid" alt="Visual code lines" style="width: 100%; border-radius: 4px;" />
+                </MudPaper>
+
+                <MudText Typo="Typo.h5" GutterBottom="true">Auto Assembly Refresh</MudText>
+                <MudAlert Severity="Severity.Success" Class="mb-4">
+                    <strong>Tip:</strong> When Auto PTX is turned off, a recompile can be forced by clicking "Ready".
+                </MudAlert>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    When needed, the application will automatically re-generate the PTX code. It does not do this on each text change in the source window but rather when the stuff that matters changes. Many items are stripped from the source text that do not impact the output such as comments or spaces. The Auto Update function can be enabled or disabled by clicking the auto update icon in the top of the PTX window.
+                </MudText>
+
+                <MudText Typo="Typo.h5" GutterBottom="true">Built-in Diff Utility</MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    Each time the output window updates, this will automatically run a differencing algorithm each time the PTX output changes. The notes are added in such a way that it does not impact the runnability of the code. I decided to add the diff information inside of comments in the event the user wants to copy and paste the code. I came up with a system of using <MudChip T="string" Size="Size.Small" Style="font-family: monospace;">//</MudChip> style comments on deleted lines and a <MudChip T="string" Size="Size.Small" Style="font-family: monospace;">/*new*/</MudChip> comment for new lines. The <MudChip T="string" Size="Size.Small" Style="font-family: monospace;">//</MudChip> comments disable the entire line while the <MudChip T="string" Size="Size.Small" Style="font-family: monospace;">/*new*/</MudChip> does not.
+                </MudText>
+                <MudAlert Severity="Severity.Success" Class="mb-4">
+                    <strong>Tip:</strong> To view differencing over several changes, disable the auto compile, make the changes, then click "Ready" to force a new re-compile.
+                </MudAlert>
+                <MudPaper Class="pa-2 mb-4" Elevation="1">
+                    <img src="images/CudaPAD/60_WinDiff.png" class="img-fluid" alt="WinDiff utility" style="width: 100%; border-radius: 4px;" />
+                </MudPaper>
+
+                <MudText Typo="Typo.h5" GutterBottom="true" Color="Color.Warning">Single-Click Multiple Highlighting (new in 2016)</MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    Just click on any register or word in the PTX window and it will highlight all instances of that item. Click on another and it will highlight those as well with a different color. Click on any highlighted item and it will un-highlight all instances of that item. With just three clicks the following can be achieved:
+                </MudText>
+                <MudPaper Class="pa-2 mb-4" Elevation="1">
+                    <img src="images/CudaPAD/Quick_Search_Multiple_Highlighting.png" class="img-fluid" alt="Highlighting feature" style="width: 100%; border-radius: 4px;" />
+                </MudPaper>
+
+                <MudText Typo="Typo.h5" GutterBottom="true" Color="Color.Warning">Syntax Highlighting and Output Formatting</MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    The ScintillaNET textbox control by Jacob Slusser has some convenient text highlighting abilities that visually help when viewing code. Originally, this started out as a plain textbox, then moved to another 3rd party control and then finally to the ScintillaNET control. This results in more colorful and cleaner looking code.
+                </MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    Besides the text highlighting, the text in the output window is formatted so it's a little cleaner. Things like compiler information and header information are removed:
+                </MudText>
+                <MudList T="string" Class="mb-4">
+                    <MudListItem>Remove unneeded comments</MudListItem>
+                    <MudListItem>Remove unneeded id: comments</MudListItem>
+                    <MudListItem>Remove empty "//" comments</MudListItem>
+                    <MudListItem>Shorten __cudaparam_</MudListItem>
+                    <MudListItem>Shorten labels</MudListItem>
+                    <MudListItem>Remove .loc 15 lines (i.e. ".loc 3 3431 3")</MudListItem>
+                    <MudListItem>Remove "%" in front of registers (New as of Jan. 2016)</MudListItem>
+                    <MudListItem>Remove "// Inline" lines (New as of Jan. 2016)</MudListItem>
+                    <MudListItem>Remove .file 1 "C:\\....." (New as of Jan. 2016)</MudListItem>
+                </MudList>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    Example of highlighted and cleaned up output formatting is as follows:
+                </MudText>
+                <MudAlert Severity="Severity.Normal" Class="mb-4">
+                    <strong>Note:</strong> Since 2009, nVidia has done a good job on cleaning up the PTX output. Labels are cleaner, padding has been added to make the registers line up and more.
+                </MudAlert>
+                <MudPaper Class="pa-2 mb-4" Elevation="1">
+                    <img src="images/CudaPAD/65_Syntax_Highlighting.png" class="img-fluid" alt="Syntax highlighting" style="width: 100%; border-radius: 4px;" />
+                </MudPaper>
+
+                <MudText Typo="Typo.h5" GutterBottom="true">Online Error/Warning Search</MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    Often when running across an error, it is helpful to do a quick online search. I found I was often opening a browser and then copying and pasting the error into a search box. This was not efficient so I added a search online function. At the time, I think this was one of the first of its kind but since it was released in 2009, I have seen other IDEs have this.
+                </MudText>
+                <MudPaper Class="pa-2 mb-4" Elevation="1">
+                    <img src="images/CudaPAD/70_Online_Error-Warning_Search.png" class="img-fluid" alt="Error search" style="width: 100%; border-radius: 4px;" />
+                </MudPaper>
+            </div>
+
+            <div id="under-the-hood" class="mb-6">
+                <MudText Typo="Typo.h4" GutterBottom="true" Color="Color.Primary">Under the Hood</MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    Let's take a look at how this application works. I will present what happens when the left window is edited. This triggers a recompile and then updates the right PTX/SASS window. Here it is in steps:
+                </MudText>
+
+                <MudExpansionPanels Class="mb-4">
+                    <MudExpansionPanel Text="Step-by-Step Process">
+                        <div class="pa-2">
+                            <MudSimpleTable Dense="true" Striped="true" Class="mb-4">
+                                <thead>
+                                    <tr>
+                                        <th>Step</th>
+                                        <th>Description</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>1</td>
+                                        <td>The user enters CUDA code in the left window.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>2</td>
+                                        <td>The textbox change kicks off a short term timer. If the user types more text before that timer finishes, then the timer is reset. This system prevents the compile process from firing on every keystroke and lets the user finish typing before it automatically starts.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>3</td>
+                                        <td>When the timer completes an event is raised. In this event, we check to see if there were any changes that would require a re-compile. Obviously, if a user is just editing some comments or adding/removing whitespace, then we don't need to recompile. If there are no "code" changes, then we stop here. In the dropdown box, CODE can be selected to see what this cleaned up code looks like.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>4</td>
+                                        <td>We save the CUDA textbox to a file. This will be needed later when the CUDA compiler compiles it.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>5</td>
+                                        <td>We then clear any lines on the screen as we are going to draw new ones soon.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>6</td>
+                                        <td>We then call a batch file that does most of the compiling. This batch file is generated based on the options selected in CudaPAD.</td>
+                                    </tr>
+                                </tbody>
+                            </MudSimpleTable>
+
+                            <MudText Typo="Typo.subtitle2" GutterBottom="true">Batch File Process:</MudText>
+                            <MudList T="string" Class="mb-4">
+                                <MudListItem>Perform cleanup in the temp folder from the last compile</MudListItem>
+                                <MudListItem>
+                                    Calls nVidia's CUDA compiler with options:
+                                    <MudPaper Class="pa-4 mt-2" Elevation="1" Style="background: var(--mud-palette-background-gray); border: 1px solid var(--mud-palette-lines-default);">
+                                        <pre style="overflow-x: auto; font-family: 'Courier New', monospace; font-size: 0.875rem; line-height: 1.4; margin: 0; color: var(--mud-palette-text-primary);">
+                                        <code>nvcc.exe -keep -cubin --generate-line-info ...</code>
+                                        </pre>
+                                    </MudPaper>
+                                    This command compiles the CUDA file into a cubin file (device code). We also use the <code>-keep</code> option and keep the PTX files as well as the <code>--generate-line-info</code> so we know the line numbers of the source file so we can draw the lines.
+                                </MudListItem>
+                                <MudListItem>If SASS is selected from the dropdown, then we run <em>CuObjDump.exe</em> to disassemble the cubin device file into SASS code.</MudListItem>
+                                <MudListItem>Lastly, we capture any output messages from these commands to <em>info.txt</em>.</MudListItem>
+                            </MudList>
+
+                            <MudSimpleTable Dense="true" Striped="true" Class="mb-4">
+                                <thead>
+                                    <tr>
+                                        <th>Step</th>
+                                        <th>Description</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>7</td>
+                                        <td>Next, we fill the info textbox that has the registers and memory utilization information.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>8</td>
+                                        <td>Next, any errors/warnings are captured from the <em>rtcof.dat</em> file and are then formatted and placed in the error window.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>9</td>
+                                        <td>We then grab the text from the outputted <em>data.ptx</em> (from <em>nvcc.exe</em>) and compare it to the PTX already in the window using a diff algorithm.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>10</td>
+                                        <td>Next, we store the position of the scrollbars and caret location for the PTX/SASS window.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>11</td>
+                                        <td>Next, we grab the line information from the PTX and store that. The line numbers will be needed later to draw the connecting lines.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>12</td>
+                                        <td>Do some cleanup on the PTX to make it look nice.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>13</td>
+                                        <td>Next, we draw the visual code lines using textbox dimensions, scroll positions, indentation and line numbers.</td>
+                                    </tr>
+                                    <tr>
+                                        <td>14</td>
+                                        <td>Finally, we restore the scroll positions and caret location.</td>
+                                    </tr>
+                                </tbody>
+                            </MudSimpleTable>
+                        </div>
+                    </MudExpansionPanel>
+                </MudExpansionPanels>
+            </div>
+
+            <div id="advantages" class="mb-6">
+                <MudText Typo="Typo.h4" GutterBottom="true" Color="Color.Primary">Advantages of Viewing PTX/SASS</MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">Here are some advantages of viewing PTX:</MudText>
+
+                <MudExpansionPanels Class="mb-4">
+                    <MudExpansionPanel Text="Curiosity">
+                        <MudText Typo="Typo.body1" Class="pa-2">
+                            This is what I use it most for. Sometimes I just want to see what is going on at the lower levels and how small changes impact the code. This can be a very useful tool for trying to learn PTX/SASS and the CUDA compiler.
+                        </MudText>
+                    </MudExpansionPanel>
+
+                    <MudExpansionPanel Text="Software Debugging">
+                        <MudText Typo="Typo.body1" Class="pa-2">
+                            Trying to figure out that annoying bug. Is it a compiler bug or is it something with my code? Sometimes viewing the machine instructions can aid in understanding an unexpected result.
+                        </MudText>
+                    </MudExpansionPanel>
+
+                    <MudExpansionPanel Text="Performance Optimization">
+                        <MudText Typo="Typo.body1" Class="pa-2 mb-4">
+                            Changing up a line or two often produces different results. When there exists a kernel that might need some performance optimization, toying with different ways of doing the same thing can produce more efficient code. One example that comes to mind was I found that using a union the PTX would always result in local memory. This was a while ago so it might not be true anymore but here is the example:
+                        </MudText>
+                        <MudPaper Class="pa-4 mb-4" Elevation="1" Style="background: var(--mud-palette-background-gray); border: 1px solid var(--mud-palette-lines-default);">
+                            <pre style="overflow-x: auto; font-family: 'Courier New', monospace; font-size: 0.875rem; line-height: 1.4; margin: 0; color: var(--mud-palette-text-primary);">
+                            <code><span style="color: #008000;">local .align 4 .b8 someLocMem[4];</span>
+....
+<span style="color: #0000ff;">st.local.s32</span>      [someLocMem], someIntReg;  <span style="color: #008000;">&lt;--very expensive</span>
+<span style="color: #0000ff;">ld.local.f32</span>      someFloatReg, [someLocMem];  <span style="color: #008000;">&lt;--very expensive</span></code>
+                            </pre>
+                        </MudPaper>
+                        <MudText Typo="Typo.body1" Class="mb-4">However, when using something like:</MudText>
+                        <MudPaper Class="pa-4 mb-4" Elevation="1" Style="background: var(--mud-palette-background-gray); border: 1px solid var(--mud-palette-lines-default);">
+                            <pre style="overflow-x: auto; font-family: 'Courier New', monospace; font-size: 0.875rem; line-height: 1.4; margin: 0; color: var(--mud-palette-text-primary);">
+                            <code><span style="color: #a31515;">"int strangeInt = *(int*) &amp;somefloat;"</span>
+the output looks like this:
+<span style="color: #0000ff;">mov.b32</span> someFloatReg, someIntReg;</code>
+                            </pre>
+                        </MudPaper>
+                        <MudText Typo="Typo.body1" Class="pa-2">
+                            This is easily spotted in CudaPAD because of the quick feedback and visual markers.
+                        </MudText>
+                    </MudExpansionPanel>
+
+                    <MudExpansionPanel Text="Dead Code Detection">
+                        <MudText Typo="Typo.body1" Class="pa-2">
+                            Does the code do nothing? Several times in the past, I realized that my kernel had a bug because when I changed or deleted some code nothing changed in the PTX output. I thought to myself, how could this be? The reason why PTX might not show up is that the compiler often simplifies out useless code that does not do anything. As I found out, this is more common than I expected because I ran into this a couple of times. This is usually caused by a bug but it could also just be pointless code. In most cases, code that is optimized out should either be removed or fixed. Noticing this can help find some hidden errors in a program.
+                        </MudText>
+                    </MudExpansionPanel>
+                </MudExpansionPanels>
+
+                <MudAlert Severity="Severity.Warning" Class="mb-4">
+                    Just as a word of caution, try not to go optimization crazy. Optimization does have its place for particular functions that get run often however optimization can make code less readable, awkward, and more difficult to maintain. Also, time should only be spent on code where a performance increase would have a large impact. There is much more on this subject that I will not get into.
+                </MudAlert>
+            </div>
+
+            <div id="similar-programs" class="mb-6">
+                <MudText Typo="Typo.h4" GutterBottom="true" Color="Color.Primary">Similar Programs</MudText>
+
+                <MudText Typo="Typo.h5" GutterBottom="true">Godbolt Compiler Explorer</MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    In 2019, I discovered a project very similar to this one. Matt Godbolt created software called GCC compiler explorer. Some people call this process "Godbolting" code now. I use Godbolting because that is the term everyone knows these days. Matt's program created around 2012 was web-based though but shared many features:
+                </MudText>
+
+                <MudPaper Class="pa-4 mb-4" Elevation="2" Style="background: var(--mud-palette-surface);">
+                    <MudText Typo="Typo.subtitle2" GutterBottom="true" Color="Color.Secondary">Both have...</MudText>
+                    <MudList T="string">
+                        <MudListItem>Enter your code on the left window, and the ASM shows up on the right.</MudListItem>
+                        <MudListItem>Automatically starts re-compiling each time a change is made in the left window.</MudListItem>
+                        <MudListItem>Indicates a status that it is working in the top right.</MudListItem>
+                        <MudListItem>Menus at the top to select different compiler options to compare.</MudListItem>
+                        <MudListItem>Does a "diff" on the output to see what changed.</MudListItem>
+                        <MudListItem>Both worked on C++ though one was CUDA C++ and the other GCC C++.</MudListItem>
+                        <MudListItem>Has visuals that help the user match up the source on the left to the assembly on the right.</MudListItem>
+                        <MudListItem>Used to optimize code, view what happens, and see what happens with different compiler options.</MudListItem>
+                        <MudListItem>Uses colorful text highlighting.</MudListItem>
+                        <MudListItem>Cleans up the assembly output code (removes assembly junk to clean it up).</MudListItem>
+                        <MudListItem>When clicking a warning/error in the compiler output window it shows the user directly where the line is.</MudListItem>
+                        <MudListItem>Allow users to highlight all matching registers to see all the matches quickly. (Note: added Jan. 2016 by me)</MudListItem>
+                    </MudList>
+                </MudPaper>
+
+                <MudText Typo="Typo.h5" GutterBottom="true">A tool in the ATI/AMD Brook++ GPGPU toolkit in 2008</MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    There is not much online anymore but I did find a <MudLink Href="https://pdfs.semanticscholar.org/6216/56cf50bc90ea07df4321defafd12aa16fda6.pdf" Target="_blank" Color="Color.Primary">screenshot</MudLink>. I can't find much about this anymore but it was a C++ modified language for GPU development and a set of tools created by a university as I recall. One of the tools in it was a small app where a user can enter in code on the left side and in the middle there was a button that can be pressed that updated the assembly on the right side. This is where I got my idea from. It didn't however have highlighting, compiler options (as I recall), automated updates, visual lines to match up the code on the left to the assembly on the right, diff, cleanup (as I recall), etc.
+                </MudText>
+                <MudPaper Class="pa-2 mb-4" Elevation="1">
+                    <img src="images/CudaPAD/BrookTool.png" class="img-fluid" alt="Brook++ Tool" style="width: 100%; border-radius: 4px;" />
+                </MudPaper>
+            </div>
+
+            <div id="videos" class="mb-6">
+                <MudText Typo="Typo.h4" GutterBottom="true" Color="Color.Primary">Videos <MudChip T="string" Color="Color.Warning" Size="Size.Small">updated in 2016</MudChip></MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    Below is a quick <MudLink Href="https://youtu.be/SyPztdTjhmQ" Target="_blank" Color="Color.Primary">tutorial video</MudLink>. The sub-menu options did not show properly in the video but I explain what I am clicking on so hopefully you can still follow along.
+                </MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    CudaPAD won a <MudLink Href="http://on-demand.gputechconf.com/gtc/2016/posters/GTC_2016_Tools_and_Libraries_TL_03_P6247_WEB.pdf" Target="_blank" Color="Color.Primary">poster spot</MudLink> at the 2016 GPU Technology Conference. Even better than that it was also selected as one of the top 20! At the conference, I <MudLink Href="https://youtu.be/lgTO8y4-TVw" Target="_blank" Color="Color.Primary">presented</MudLink> it to an audience of around 100-150 people on April 4th, 2016.
+                </MudText>
+            </div>
+
+            <div id="points-of-interest" class="mb-6">
+                <MudText Typo="Typo.h4" GutterBottom="true" Color="Color.Primary">Points of Interest</MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    I had a little fun creating this. This is probably why so much time was put into this.
+                </MudText>
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    Getting the code lines to work was exciting for me. I believe the visual code lines might have been one of the first of their kind when I built this in 2009 but I am not sure. This was a wild idea I had and I was not sure if I could get it working. Drawing moving lines on the screen is not that easy as I found out as there always seemed to be some side effects. Drawing the spline was the easy part but all the miscellaneous stuff like cleaning it up was more difficult. Another difficult part was calculating the location in the text box. The textbox line height and line number must be known for each spline drawn. I'm not a graphics developer so I am just happy to get it to work! The visual lines turned out better than expected and are fun to play with.
+                </MudText>
+                <MudText Typo="Typo.h6" GutterBottom="true" Color="Color.Primary">Wish List</MudText>
+                
+                <MudText Typo="Typo.body1" Class="mb-4">
+                    At the time, I dreamed up many different "line" ideas to help break down the assembly but none of the others have been implemented yet:
+                </MudText>
+
+                <MudAlert Severity="Severity.Warning" Class="mb-4">
+                    <strong>Note: These other features have NOT been added to CudaPAD (at least not at this time)</strong>
+                </MudAlert>
+
+                <MudExpansionPanels Class="mb-4">
+                    <MudExpansionPanel Text="Draw curved lines that show jumps">
+                        <MudText Typo="Typo.body1" Class="pa-2 mb-4">
+                            Upward jumps are in a lighter color and downward jumps are in a darker color.
+                        </MudText>
+                        <MudPaper Class="pa-2" Elevation="1">
+                            <img src="images/CudaPAD/75_AsmJumpLines.png" class="img-fluid" alt="Jump lines" style="width: 100%; border-radius: 4px;" />
+                        </MudPaper>
+                    </MudExpansionPanel>
+
+                    <MudExpansionPanel Text="Register Impact Tracing">
+                        <MudText Typo="Typo.body1" Class="pa-2 mb-4">
+                            Click on a register and it would display lines where a register impacts. Dark lines for the actual places the register is used. Gray for registers it impacts. And light gray for registers it impacts after two instructions. This would have been similar to Excel's Trace Precedents / Trace Dependents function.
+                        </MudText>
+                        <MudPaper Class="pa-2" Elevation="1">
+                            <img src="images/CudaPAD/80_register_tracing.png" class="img-fluid" alt="Register tracing" style="width: 100%; border-radius: 4px;" />
+                        </MudPaper>
+                    </MudExpansionPanel>
+
+                    <MudExpansionPanel Text="Register Usage Timeline">
+                        <MudText Typo="Typo.body1" Class="pa-2 mb-4">
+                            One other feature that I wanted to create but never got a chance to would have been a registers used function. This really helps understand where a kernel is maxing out on the register usage and often limits a kernel. When a register is used for the last time, it is freed after that instruction.
+                        </MudText>
+                        <MudPaper Class="pa-2" Elevation="1">
+                            <img src="images/CudaPAD/95_Register_Usage.png" class="img-fluid" alt="Register usage" style="width: 100%; border-radius: 4px;" />
+                        </MudPaper>
+                    </MudExpansionPanel>
+                </MudExpansionPanels>
+            </div>
+
+            <div id="wish-list" class="mb-6">
+                  <MudText Typo="Typo.body1" Class="mb-4">
+                    Here are some wish list items I have that may or may not be added in the future:
+                </MudText>
+                <MudList T="string" Class="mb-4">
+                    <MudListItem><em>Isolate</em> the implementation code from interface code using the bridge pattern. While the GUI and code are somewhat split into different files right now, they are not really separable. It's often good practice to split this up.</MudListItem>
+                    <MudListItem>Add the ability to execute the code for timing purposes. Right now PTX can be visually looked at but not benchmarked.</MudListItem>
+                    <MudListItem>Add a per-line register usage counter. Basically what this would require is to keep track of how many variables are being used on each PTX line. A GPU has a fixed number of registers and knowing where the register pressure is highest can help programmers balance their code. This is something I added into my AMD GPU compiler, ASM4GCN, but have not added it here.</MudListItem>
+                    <MudListItem>Add jump lines to the PTX so one can <em>easily</em> see where jump statements land.</MudListItem>
+                </MudList>
+            </div>
+
+            <div id="special-thanks" class="mb-6">
+                <MudText Typo="Typo.h4" GutterBottom="true" Color="Color.Primary">A Special Thanks to...</MudText>
+                <MudList T="string" Class="mb-4">
+                    <MudListItem>
+                        <strong><MudLink Href="http://www.codeproject.com/Articles/13326/An-O-ND-Difference-Algorithm-for-C" Target="_blank" Color="Color.Primary">Diff functionality</MudLink></strong> - This is a nice drop-in C# file that provides quality diff functionality. Originally created by Eugene Myers in 1986; Converted into C# by Matthias Hertenstein. The mostly un-edited source is in the file Diff.cs.
+                    </MudListItem>
+                    <MudListItem>
+                        <strong><MudLink Href="https://github.com/jacobslusser/ScintillaNET" Target="_blank" Color="Color.Primary">ScintillaNET</MudLink></strong> - This nice tool provides the text highlighting for this project. It is a Windows Forms control, wrapper, and bindings for the versatile Scintilla source code editing component. It really adds a lot of life to this project.
+                    </MudListItem>
+                    <MudListItem>
+                        <strong><MudLink Href="http://www.nvidia.com/" Target="_blank" Color="Color.Primary">nVidia</MudLink></strong> - In 2016, CudaPAD won a spot on a <MudLink Href="http://on-demand.gputechconf.com/gtc/2016/posters/GTC_2016_Tools_and_Libraries_TL_03_P6247_WEB.pdf" Target="_blank" Color="Color.Primary">CudaPAD poster</MudLink> at the 2016 GPU Technology Conference. Moreover, it was selected as an <em>honorable mention</em> (top 20). I <MudLink Href="https://youtu.be/lgTO8y4-TVw" Target="_blank" Color="Color.Primary">presented</MudLink> it to an audience of around 100-150 people on a super large projector screen. It was a wonderful experience - one of the best I ever had.
+                    </MudListItem>
+                </MudList>
+            </div>
+
+            <div id="history" class="mb-6">
+                <MudText Typo="Typo.h4" GutterBottom="true" Color="Color.Primary">History</MudText>
+                <MudSimpleTable Dense="true" Striped="true" Class="mb-4">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Update</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Dec 2008</td>
+                            <td>Initially built and it has remained mostly unchanged since 2020.</td>
+                        </tr>
+                        <tr>
+                            <td>Aug 2009</td>
+                            <td>Built Cudapad.com website as a group project while at CSUEB - it remained up one year until it expired.</td>
+                        </tr>
+                        <tr>
+                            <td>Jan 2013</td>
+                            <td>Changed the code textbox to use ScintillaNET for better syntax highlighting</td>
+                        </tr>
+                        <tr>
+                            <td>Nov 2014</td>
+                            <td>Updated for nVidia CUDA 6.0/6.5</td>
+                        </tr>
+                        <tr>
+                            <td>June 2015</td>
+                            <td>Code released to the public; changed to MIT License; updated for CUDA 6.5/7.0</td>
+                        </tr>
+                        <tr>
+                            <td>Jan 2016</td>
+                            <td>Added a single-click multiple highlighting search feature; Updated for CUDA 7.0/7.5.</td>
+                        </tr>
+                        <tr>
+                            <td>Jan 2017</td>
+                            <td>Verified okay with CUDA 8.0</td>
+                        </tr>
+                        <tr>
+                            <td>Jun 2019</td>
+                            <td>Updated for CUDA 10 and Visual Studio 2017/2019</td>
+                        </tr>
+                    </tbody>
+                </MudSimpleTable>
+            </div>
+        </MudItem>
+    </MudGrid>
+</MudContainer>
